@@ -88,7 +88,7 @@ function ConnectionModal({ onClose }) {
             {pairingState === 'idle' && <ArrowRight size={16} />}
           </button>
         </div>
-        <span className="device-modal__disclaimer">DEMO ONLY · NO DEVICE CONNECTED · NO DATA SHARED</span>
+        <span className="device-modal__disclaimer">Demo only · no device connected · no data shared</span>
       </section>
     </div>
   );
@@ -99,7 +99,7 @@ export default function Hero({ onOpenAuth }) {
   const heroRef = useRef(null);
 
   return (
-    <section className="watch-experience" id="rail" ref={heroRef}>
+    <section className="watch-experience surface-dark" id="rail" ref={heroRef}>
       <div className="watch-console">
         <div className="watch-story">
           <div className="watch-story__eyebrow">
@@ -128,7 +128,7 @@ export default function Hero({ onOpenAuth }) {
             <span><Activity size={15} /> Your health, in context</span>
           </div>
           <div className="watch-story__feature">
-            <span>01 / HEALTH OVERVIEW</span>
+            <span>01 / Health overview</span>
             <p>Bring sleep, recovery, and activity together in one clear health snapshot.</p>
           </div>
         </div>

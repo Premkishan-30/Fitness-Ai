@@ -49,7 +49,7 @@ export default function Navbar({ onOpenAuth }) {
 
   return (
     <header
-      className={`site-navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`site-navbar surface-dark fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
           ? 'py-3'
           : 'py-4'
@@ -68,13 +68,13 @@ export default function Navbar({ onOpenAuth }) {
               <Activity className="w-5 h-5 text-white animate-pulse" />
             </div>
             <div className="flex flex-col">
-              <span className="font-extrabold text-lg tracking-tight text-slate-900 flex items-center gap-1.5 leading-none">
+              <span className="font-bold text-lg tracking-tight text-slate-900 flex items-center gap-1.5 leading-none">
                 Fitness
                 <span className="site-navbar__ai-badge text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                   AI
                 </span>
               </span>
-              <span className="text-[10px] text-slate-500 tracking-wider uppercase font-medium mt-0.5 hidden sm:block">
+              <span className="text-[10px] text-slate-500 tracking-wider font-medium mt-0.5 hidden sm:block">
                 Connected Health Intelligence
               </span>
             </div>

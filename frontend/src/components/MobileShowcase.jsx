@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   LazyMotion,
@@ -54,8 +54,31 @@ export default function MobileShowcase({ onOpenAuth }) {
     damping: 26,
     mass: 0.4,
   });
-  const phoneRotateY = useTransform(progress, [0, 1], [-4, 4]);
-  const phoneY = useTransform(progress, [0, 0.5, 1], [12, -12, 12]);
+  const phoneRotateY = useTransform(progress, [0, 1], [-4, 4], { clamp: true });
+  const phoneY = useTransform(progress, [0, 0.5, 1], [12, -12, 12], { clamp: true });
+
+  useEffect(() => {
+    const navbar = document.querySelector('.site-navbar');
+    const wrapper = scrollRef.current;
+    if (!navbar || !wrapper) return undefined;
+    const setNavHeight = () => wrapper.style.setProperty('--nav-h', `${navbar.getBoundingClientRect().height}px`);
+    setNavHeight();
+    const observer = new ResizeObserver(setNavHeight);
+    observer.observe(navbar);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const navbar = document.querySelector('.site-navbar');
+    if (!navbar) return undefined;
+    const updateNavbar = () => navbar.classList.toggle('is-showcase-compact', window.scrollY > 40);
+    updateNavbar();
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateNavbar);
+      navbar.classList.remove('is-showcase-compact');
+    };
+  }, []);
 
   useMotionValueEvent(progress, 'change', (value) => {
     const current = activeIndexRef.current;
@@ -87,7 +110,7 @@ export default function MobileShowcase({ onOpenAuth }) {
 
   return (
     <LazyMotion features={domAnimation}>
-    <section className="mobile-showcase" id="showcase" aria-label="Fitness AI mobile app showcase">
+    <section className="mobile-showcase surface-dark" id="showcase" aria-label="Fitness AI mobile app showcase">
       <div className="mobile-showcase__intro">
         <span className="mobile-showcase__kicker"><Sparkles size={13} /> THE COMPLETE FITNESS AI APP</span>
         <h2>One app. <span>Every signal.</span></h2>
@@ -95,15 +118,7 @@ export default function MobileShowcase({ onOpenAuth }) {
       </div>
 
       <div className="mobile-showcase__scroll" ref={scrollRef}>
-        <div className="mobile-showcase__pin">
-          <div className="mobile-showcase__status">
-            <span><i /> LIVE PRODUCT TOUR</span>
-            <b>{String(activeIndex + 1).padStart(2, '0')} <em>/ 05</em></b>
-          </div>
-          <div className="mobile-showcase__progress">
-            <m.span style={{ scaleX: progress }} />
-          </div>
-
+        <div className="mobile-showcase__pin surface-light">
           <div className="mobile-showcase__layout">
             <div className="mobile-showcase__copy">
               <AnimatePresence mode="sync" initial={false}>
@@ -116,7 +131,7 @@ export default function MobileShowcase({ onOpenAuth }) {
                   transition={transition}
                 >
                   <span className="mobile-showcase__eyebrow"><ActiveIcon size={16} /> {feature.label}</span>
-                  <h3 className="mobile-showcase__copy-title">
+                  <h2 className="mobile-showcase__copy-title">
                     <span>
                       <m.span
                         initial={{ opacity: 0, y: reducedMotion ? 0 : '100%' }}
@@ -127,7 +142,7 @@ export default function MobileShowcase({ onOpenAuth }) {
                         {feature.title}
                       </m.span>
                     </span>
-                  </h3>
+                  </h2>
                   <p>{feature.description}</p>
                   <div className="mobile-showcase__benefits">
                     {feature.benefits.map((benefit, index) => (
@@ -145,7 +160,7 @@ export default function MobileShowcase({ onOpenAuth }) {
                     ))}
                   </div>
                   <div className="mobile-showcase__usecase">
-                    <small>WHY IT MATTERS</small>
+                    <small>Why it matters</small>
                     <p>{feature.useCase}</p>
                   </div>
                   <button type="button" onClick={() => onOpenAuth('signup')}>
@@ -157,10 +172,14 @@ export default function MobileShowcase({ onOpenAuth }) {
 
             <m.div
               className="mobile-showcase__phone-wrap"
-              style={reducedMotion ? undefined : { rotateY: phoneRotateY, y: phoneY }}
             >
-              <div className="mobile-showcase__phone-shadow" aria-hidden="true" />
-              <MobilePhoneMockup feature={feature} index={activeIndex} reducedMotion={reducedMotion} />
+              <m.div
+                className="mobile-showcase__phone-motion"
+                style={reducedMotion ? undefined : { rotateY: phoneRotateY, y: phoneY }}
+              >
+                <div className="mobile-showcase__phone-shadow" aria-hidden="true" />
+                <MobilePhoneMockup feature={feature} index={activeIndex} reducedMotion={reducedMotion} />
+              </m.div>
             </m.div>
 
             <div className="mobile-showcase__side">
@@ -173,7 +192,7 @@ export default function MobileShowcase({ onOpenAuth }) {
                   exit={{ opacity: 0, y: reducedMotion ? 0 : -12 }}
                   transition={transition}
                 >
-                  <span>CONNECTED HEALTH</span>
+                  <span>Connected health</span>
                   <strong>Designed around your day.</strong>
                   <p>{feature.useCase}</p>
                 </m.div>
@@ -192,10 +211,6 @@ export default function MobileShowcase({ onOpenAuth }) {
             </div>
           </div>
 
-          <div className="mobile-showcase__footer">
-            <span>SCROLL TO EXPLORE</span>
-            <span>PERSONALIZED · PRIVATE · PRACTICAL</span>
-          </div>
         </div>
       </div>
     </section>

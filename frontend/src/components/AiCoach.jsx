@@ -154,7 +154,7 @@ export default function AiCoach({ onOpenAuth }) {
               <span>24/7 BIOMETRIC REASONING</span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight leading-tight">
               An AI coach that understands{' '}
               <span className="text-blue-600">your unique physiology</span>
             </h2>

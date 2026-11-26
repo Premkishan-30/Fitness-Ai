@@ -170,10 +170,10 @@ function createScreenTexture(device, palette) {
 
   if (device === 'phone') {
     drawRoundedRect(context, 180, 34, 152, 34, 17, palette.ink);
-    drawLabel(context, 'YOUR HEALTH', 42, 138, 19, palette.btn, 800);
-    drawLabel(context, 'Health score', 42, 183, 28, palette.ink, 800);
+    drawLabel(context, 'YOUR HEALTH', 42, 138, 19, palette.btn, 700);
+    drawLabel(context, 'Health score', 42, 183, 28, palette.ink, 700);
     drawScoreRing(context, 256, 397, 111, 0.82, palette, 17);
-    drawLabel(context, '82', 223, 409, 63, palette.btn, 800);
+    drawLabel(context, '82', 223, 409, 63, palette.btn, 700);
     drawLabel(context, 'TODAY', 230, 445, 17, palette.ink, 700);
     [
       ['Sleep', 0.84],
@@ -186,15 +186,15 @@ function createScreenTexture(device, palette) {
       drawRoundedRect(context, 42, top + 23, 428 * amount, 15, 8, palette.primary);
     });
   } else if (device === 'watch') {
-    drawLabel(context, 'HEALTH SCORE', 52, 94, 24, palette.btn, 800);
+    drawLabel(context, 'HEALTH SCORE', 52, 94, 24, palette.btn, 700);
     drawScoreRing(context, 256, 292, 132, 0.82, palette, 24);
-    drawLabel(context, '82', 214, 309, 76, palette.btn, 800);
+    drawLabel(context, '82', 214, 309, 76, palette.btn, 700);
     drawLabel(context, 'TODAY', 218, 350, 21, palette.ink, 700);
     drawRoundedRect(context, 66, 450, 380, 78, 20, palette.onDark);
     drawLabel(context, 'HRV', 92, 497, 20, palette.btn, 700);
-    drawLabel(context, '62 ms', 281, 499, 28, palette.ink, 800);
+    drawLabel(context, '62 ms', 281, 499, 28, palette.ink, 700);
   } else if (device === 'tablet') {
-    drawLabel(context, 'WEEKLY HEALTH TRENDS', 64, 96, 27, palette.btn, 800);
+    drawLabel(context, 'WEEKLY HEALTH TRENDS', 64, 96, 27, palette.btn, 700);
     drawLabel(context, 'Your week at a glance', 64, 144, 21, palette.ink, 600);
     drawRoundedRect(context, 56, 184, 912, 426, 26, palette.onDark);
     drawChart(context, 110, 269, 806, 225, palette, [0.26, 0.43, 0.37, 0.62, 0.54, 0.81, 0.73]);
@@ -202,7 +202,7 @@ function createScreenTexture(device, palette) {
       drawLabel(context, day, 105 + index * 132, 548, 17, palette.ink, 600);
     });
   } else {
-    drawLabel(context, 'HEALTH DASHBOARD', 54, 74, 24, palette.btn, 800);
+    drawLabel(context, 'HEALTH DASHBOARD', 54, 74, 24, palette.btn, 700);
     drawLabel(context, 'Your health, connected', 54, 112, 17, palette.ink, 600);
     [
       ['SLEEP', '84'],
@@ -211,11 +211,11 @@ function createScreenTexture(device, palette) {
     ].forEach(([label, value], index) => {
       const left = 54 + index * 365;
       drawRoundedRect(context, left, 144, 332, 132, 20, palette.onDark);
-      drawLabel(context, label, left + 22, 185, 15, palette.btn, 800);
-      drawLabel(context, value, left + 22, 244, 36, palette.ink, 800);
+      drawLabel(context, label, left + 22, 185, 15, palette.btn, 700);
+      drawLabel(context, value, left + 22, 244, 36, palette.ink, 700);
     });
     drawRoundedRect(context, 54, 304, 1092, 382, 22, palette.onDark);
-    drawLabel(context, 'WEEKLY SIGNALS', 82, 354, 18, palette.btn, 800);
+    drawLabel(context, 'WEEKLY SIGNALS', 82, 354, 18, palette.btn, 700);
     drawChart(context, 94, 406, 1008, 205, palette, [0.31, 0.42, 0.39, 0.68, 0.57, 0.84, 0.78]);
   }
 

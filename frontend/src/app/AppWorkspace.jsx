@@ -697,7 +697,7 @@ export default function AppWorkspace({ pathname, onNavigate }) {
   };
 
   return (
-    <div className="workspace">
+    <div className="workspace surface-light">
       {menuOpen && <button className="workspace-mobile-scrim" type="button" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
       <aside className={`workspace-sidebar ${menuOpen ? 'is-open' : ''}`}>
         <RouteLink to="/" onNavigate={handleNavigate} className="workspace-brand">

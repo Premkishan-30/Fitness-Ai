@@ -97,7 +97,7 @@ export default function HowItWorks({ onOpenAuth }) {
             <Cpu className="w-3.5 h-3.5" />
             <span>HOW IT WORKS</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
             From raw biometrics to{' '}
             <span className="text-blue-600">confident daily decisions</span>
           </h2>
@@ -127,7 +127,7 @@ export default function HowItWorks({ onOpenAuth }) {
                       <div className="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-sm">
                         <Icon className="w-6 h-6 text-white group-hover:scale-110 transition-transform duration-300" />
                       </div>
-                      <span className="text-4xl font-black font-mono text-slate-300 group-hover:text-blue-500/30 transition-colors">
+                      <span className="text-4xl font-bold font-mono text-slate-300 group-hover:text-blue-500/30 transition-colors">
                         {item.step}
                       </span>
                     </div>

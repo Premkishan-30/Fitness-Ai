@@ -106,7 +106,7 @@ export default function ScienceSection() {
             <Microscope className="w-3.5 h-3.5" />
             <span>RIGOROUS PHYSIOLOGICAL SCIENCE</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
             Built on peer-reviewed biology,{' '}
             <span className="text-blue-600">not algorithmic fads</span>
           </h2>
@@ -125,7 +125,7 @@ export default function ScienceSection() {
               onPointerLeave={resetPointerTilt}
               className="science-stat-card p-6 rounded-2xl bg-white border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition-all duration-300"
             >
-              <div className="science-stat-value text-4xl sm:text-5xl font-black text-blue-600 font-mono tracking-tight mb-2">
+              <div className="science-stat-value text-4xl sm:text-5xl font-bold text-blue-600 font-mono tracking-tight mb-2">
                 {stat.value}
               </div>
               <h3 className="text-sm font-bold text-slate-900 mb-2">{stat.label}</h3>

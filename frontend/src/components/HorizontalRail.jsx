@@ -39,7 +39,7 @@ export default function HorizontalRail({ onOpenAuth }) {
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Sleep Score</span>
-              <div className="text-3xl font-extrabold text-white">91 <span className="text-sm font-normal text-slate-400">/ 100</span></div>
+              <div className="text-3xl font-bold text-white">91 <span className="text-sm font-normal text-slate-400">/ 100</span></div>
             </div>
             <div className="text-right">
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Duration</span>
@@ -93,7 +93,7 @@ export default function HorizontalRail({ onOpenAuth }) {
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Readiness State</span>
-              <div className="text-3xl font-extrabold text-emerald-400">94% <span className="text-xs text-white font-medium bg-emerald-500/20 px-2 py-0.5 rounded-full ml-1">PRIME</span></div>
+              <div className="text-3xl font-bold text-emerald-400">94% <span className="text-xs text-white font-medium bg-emerald-500/20 px-2 py-0.5 rounded-full ml-1">PRIME</span></div>
             </div>
             <div className="text-right">
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Resting HR</span>
@@ -139,7 +139,7 @@ export default function HorizontalRail({ onOpenAuth }) {
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Daily Strain</span>
-              <div className="text-3xl font-extrabold text-white">15.2 <span className="text-sm font-normal text-slate-400">/ 21.0</span></div>
+              <div className="text-3xl font-bold text-white">15.2 <span className="text-sm font-normal text-slate-400">/ 21.0</span></div>
             </div>
             <div className="text-right">
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Active Output</span>
@@ -195,7 +195,7 @@ export default function HorizontalRail({ onOpenAuth }) {
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Glycemic Stability</span>
-              <div className="text-3xl font-extrabold text-cyan-400">92 <span className="text-sm font-normal text-white">mg/dL</span></div>
+              <div className="text-3xl font-bold text-cyan-400">92 <span className="text-sm font-normal text-white">mg/dL</span></div>
             </div>
             <div className="text-right">
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Hydration</span>
@@ -312,7 +312,7 @@ export default function HorizontalRail({ onOpenAuth }) {
           <div className="flex items-center justify-between pb-3 border-b border-white/10">
             <div>
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Biological Age</span>
-              <div className="text-3xl font-extrabold text-purple-400">28.6 <span className="text-sm font-normal text-slate-400">Yrs</span></div>
+              <div className="text-3xl font-bold text-purple-400">28.6 <span className="text-sm font-normal text-slate-400">Yrs</span></div>
             </div>
             <div className="text-right">
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Chronological</span>
@@ -506,7 +506,7 @@ export default function HorizontalRail({ onOpenAuth }) {
               <Zap className="w-3.5 h-3.5" />
               <span>THE HORIZONTAL FEATURE RAIL</span>
             </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-5xl font-bold text-white tracking-tight">
               Unified Intelligence in{' '}
               <span className="text-gradient-blue">Eight Core Dimensions</span>
             </h2>
@@ -522,7 +522,7 @@ export default function HorizontalRail({ onOpenAuth }) {
               <span className="text-[10px] text-slate-400 uppercase tracking-widest block font-medium">
                 Dimension
               </span>
-              <span className="text-2xl font-black text-blue-400 font-mono">
+              <span className="text-2xl font-bold text-blue-400 font-mono">
                 {String(activeIndex + 1).padStart(2, '0')}{' '}
                 <span className="text-sm text-slate-500 font-normal">/ 08</span>
               </span>
@@ -590,7 +590,7 @@ export default function HorizontalRail({ onOpenAuth }) {
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+                  <h3 className="text-2xl sm:text-3xl font-bold text-white mb-3">
                     {panel.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal mb-6">

@@ -21,7 +21,7 @@ const HEALTH_SOURCES = [
   {
     id: 'wearables',
     name: 'Wearables',
-    category: 'SENSORS',
+    category: 'Sensors',
     icon: Watch,
     measures: 'Sleep, heart rate, HRV, and daily movement.',
     contributes: 'Adds an ongoing view of activity and recovery patterns.',
@@ -29,7 +29,7 @@ const HEALTH_SOURCES = [
   {
     id: 'calorie',
     name: 'Calorie tracking',
-    category: 'FOOD LOG',
+    category: 'Food log',
     icon: Utensils,
     measures: 'Meals, portions, energy, and estimated macros.',
     contributes: 'Connects meal timing and food choices with daily routines.',
@@ -37,7 +37,7 @@ const HEALTH_SOURCES = [
   {
     id: 'nutritionist',
     name: 'Nutritionists',
-    category: 'EXPERT NOTES',
+    category: 'Expert notes',
     icon: UserRound,
     measures: 'Plans, preferences, and notes you choose to share.',
     contributes: 'Keeps nutrition guidance alongside your broader health context.',
@@ -45,7 +45,7 @@ const HEALTH_SOURCES = [
   {
     id: 'trainer',
     name: 'Trainers',
-    category: 'COACHING',
+    category: 'Coaching',
     icon: Dumbbell,
     measures: 'Training plans, session goals, and coaching notes.',
     contributes: 'Adds the intent behind a workout to activity trends.',
@@ -53,7 +53,7 @@ const HEALTH_SOURCES = [
   {
     id: 'lab',
     name: 'Lab reports',
-    category: 'HEALTH RECORDS',
+    category: 'Health records',
     icon: FileText,
     measures: 'Values and reference ranges from reports you upload.',
     contributes: 'Makes report results easier to review over time; it does not diagnose.',
@@ -61,7 +61,7 @@ const HEALTH_SOURCES = [
   {
     id: 'cycle',
     name: 'Cycle tracking',
-    category: 'OPTIONAL CONTEXT',
+    category: 'Optional context',
     icon: Calendar,
     measures: 'Cycle dates, phase estimates, and symptoms you record.',
     contributes: 'Adds optional personal context to your own health journal.',
@@ -69,7 +69,7 @@ const HEALTH_SOURCES = [
   {
     id: 'journal',
     name: 'Health journals',
-    category: 'PERSONAL NOTES',
+    category: 'Personal notes',
     icon: BookOpen,
     measures: 'Energy, mood, symptoms, and notes you enter.',
     contributes: 'Provides subjective context for patterns you want to explore.',
@@ -77,7 +77,7 @@ const HEALTH_SOURCES = [
   {
     id: 'workout',
     name: 'Workout apps',
-    category: 'ACTIVITY',
+    category: 'Activity',
     icon: Activity,
     measures: 'Sessions, duration, exercise, and effort you record.',
     contributes: 'Places training activity beside rest and recovery trends.',
@@ -85,7 +85,7 @@ const HEALTH_SOURCES = [
   {
     id: 'chatbot',
     name: 'AI chatbots',
-    category: 'USER-SHARED',
+    category: 'User-shared',
     icon: Bot,
     measures: 'Health conversations or guidance notes you choose to add.',
     contributes: 'Keeps shared advice with your information without claiming a live integration.',
@@ -261,7 +261,7 @@ export default function FragmentedProblem() {
     <section
       id="platform"
       ref={sectionRef}
-      className={`health-network-section relative w-full border-b border-slate-200/80 bg-primary-tint text-dark${isInView ? ' is-in-view' : ''}`}
+      className={`health-network-section surface-light relative w-full border-b border-slate-200/80 bg-primary-tint text-dark${isInView ? ' is-in-view' : ''}`}
     >
       <div className="health-network-content">
         <header className="health-network-heading">
@@ -302,7 +302,7 @@ export default function FragmentedProblem() {
             <div className="health-network-hub__orbit health-network-hub__orbit--inner" />
             <span className="health-network-hub__icon"><Sparkles className="h-6 w-6" /></span>
             <strong>FITNESS</strong>
-            <small>HEALTH INTELLIGENCE</small>
+            <small>Health intelligence</small>
           </div>
 
           {HEALTH_SOURCES.map((source) => {
@@ -346,7 +346,7 @@ export default function FragmentedProblem() {
 
         <aside className="health-network-insight" aria-live="polite">
           <div className="health-network-insight__source">
-            <span>CONNECTED SOURCE</span>
+            <span>Connected source</span>
             <strong>{activeSource.name}</strong>
           </div>
           <p><b>Measures</b>{activeSource.measures}</p>
@@ -354,7 +354,7 @@ export default function FragmentedProblem() {
         </aside>
 
         <p className="health-network-conclusion">
-          <span>ONE CONNECTED PICTURE</span>
+          <span>One connected picture</span>
           Fitness brings your health information together—so the whole story is easier to see.
         </p>
       </div>

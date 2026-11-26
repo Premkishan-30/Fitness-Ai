@@ -234,7 +234,7 @@ export default function App() {
 
   return (
     <IntroContext.Provider value={{ introDone, introRevealReady }}>
-    <div ref={pageRef} className="min-h-screen bg-light-bg text-dark flex flex-col font-sans selection:bg-blue-600 selection:text-white relative">
+    <div ref={pageRef} className="surface-light min-h-screen bg-light-bg text-dark flex flex-col font-sans selection:bg-blue-600 selection:text-white relative">
       {showIntro && (
         <div className="site-loader" role="status" aria-live="polite" aria-label="Loading Fitness health intelligence">
           <div className="site-loader__content">

@@ -8,7 +8,7 @@
   min-height: 100vh;
   background: var(--brand-light-bg);
   color: var(--ws-ink);
-  font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 15.3px;
   line-height: 1.5;
 }
@@ -55,7 +55,7 @@
   padding: 0 9px;
   color: var(--brand-dark);
   font-size: 22.4px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -.06em;
 }
 
@@ -87,7 +87,7 @@
   margin: 35px 10px 10px;
   color: var(--brand-muted);
   font-size: 10.6px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: .1em;
 }
 
@@ -106,7 +106,7 @@
   border-radius: 9px;
   color: var(--brand-muted);
   font-size: 13px;
-  font-weight: 580;
+  font-weight: 600;
   transition: color .16s ease, background .16s ease;
 }
 
@@ -128,7 +128,7 @@
   background: var(--brand-light-bg);
   color: var(--brand-primary);
   font-size: 8.3px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .06em;
 }
 
@@ -204,7 +204,7 @@
   background: var(--brand-light-bg);
   color: var(--brand-primary);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .workspace-main-shell {
@@ -352,7 +352,7 @@
 
 .workspace-demo-notice strong {
   color: var(--brand-muted);
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .workspace-demo-dot,
@@ -369,7 +369,7 @@
   margin: 0 0 5px;
   color: var(--brand-primary);
   font-size: 10.6px;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: .055em;
   text-transform: uppercase;
 }
@@ -386,7 +386,7 @@
   margin: 0;
   color: var(--brand-dark);
   font-size: clamp(26px, 2.8vw, 34.2px);
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -.045em;
   line-height: 1.25;
 }
@@ -451,7 +451,7 @@
   margin: 0;
   color: var(--brand-dark);
   font-size: 16.5px;
-  font-weight: 730;
+  font-weight: 700;
   letter-spacing: -.02em;
 }
 
@@ -499,7 +499,7 @@
 .workspace-metric-top > span:first-child {
   color: var(--brand-muted);
   font-size: 11.8px;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .workspace-icon {
@@ -548,7 +548,7 @@
   margin: 12px 0 7px;
   color: var(--brand-dark);
   font-size: clamp(22.4px, 2.4vw, 29.5px);
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: -.05em;
   line-height: 1.1;
   white-space: nowrap;
@@ -557,7 +557,7 @@
 .workspace-metric-value small {
   color: var(--brand-muted);
   font-size: 11.8px;
-  font-weight: 550;
+  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -597,7 +597,7 @@
   margin: 0;
   color: var(--brand-dark);
   font-size: 14.2px;
-  font-weight: 730;
+  font-weight: 700;
   letter-spacing: -.01em;
 }
 
@@ -659,7 +659,7 @@
   margin: 11px 0 6px;
   color: var(--brand-dark);
   font-size: 21.2px;
-  font-weight: 740;
+  font-weight: 700;
   letter-spacing: -.045em;
   line-height: 1.35;
 }
@@ -680,7 +680,7 @@
   margin-top: 12px;
   color: var(--brand-primary);
   font-size: 10.6px;
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .workspace-text-link:hover {
@@ -722,7 +722,7 @@
 
 .workspace-score-ring strong {
   font-size: 29.5px;
-  font-weight: 780;
+  font-weight: 700;
   letter-spacing: -.06em;
   line-height: 1;
 }
@@ -736,7 +736,7 @@
 .workspace-score-caption {
   color: var(--brand-muted);
   font-size: 10.6px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .workspace-summary-side {
@@ -1053,7 +1053,7 @@
 .workspace-segmented button.is-active {
   background: var(--brand-light-bg);
   color: var(--brand-primary);
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .workspace-bar-chart {
@@ -1151,7 +1151,7 @@
 .workspace-workout-date small {
   color: var(--brand-muted);
   font-size: 8.3px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .workspace-workout-date span,
@@ -1392,7 +1392,7 @@
 
 .workspace-recovery-factor b {
   color: var(--brand-muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .workspace-factor-list {
@@ -1532,7 +1532,7 @@
   gap: 5px;
   color: var(--brand-muted);
   font-size: 9.4px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .workspace-field input {
@@ -1701,7 +1701,7 @@
 
 .workspace-membership > div strong {
   color: var(--brand-muted);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .workspace-calorie-summary {
@@ -1815,7 +1815,7 @@
   border-bottom: 1px solid var(--brand-card-border);
   color: var(--brand-muted);
   font-size: 9.4px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .workspace-table td {
@@ -2251,7 +2251,7 @@
   background: linear-gradient(155deg, var(--brand-light-bg), var(--brand-light-bg));
   color: var(--brand-primary);
   font-size: 10.6px;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: .05em;
 }
 
@@ -2365,7 +2365,7 @@
 .workspace-step > span {
   color: var(--brand-primary);
   font-size: 10.6px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .workspace-step strong {
@@ -2400,7 +2400,7 @@
 
 .workspace-tabbar button.is-active {
   color: var(--brand-primary);
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .workspace-tabbar button.is-active::after {
@@ -2447,7 +2447,7 @@
   background: var(--brand-light-bg);
   color: var(--brand-muted);
   font-size: 14.2px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .workspace-device-logo--oura-ring { color: var(--brand-primary); }

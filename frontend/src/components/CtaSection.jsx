@@ -44,7 +44,7 @@ export default function CtaSection({ onOpenAuth }) {
   };
 
   return (
-    <section ref={sectionRef} className="cta-band py-20 md:py-32 relative overflow-hidden border-b border-slate-200">
+    <section ref={sectionRef} className="cta-band surface-light py-20 md:py-32 relative overflow-hidden border-b border-slate-200">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
         {/* Badge */}
         <div className="cta-reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
@@ -53,7 +53,7 @@ export default function CtaSection({ onOpenAuth }) {
         </div>
 
         {/* Large Headline */}
-        <h2 className="cta-heading text-4xl sm:text-6xl font-black text-slate-900 tracking-tight leading-[1.1] mb-6">
+        <h2 className="cta-heading text-4xl sm:text-6xl font-bold text-slate-900 tracking-tight leading-[1.1] mb-6">
           Your health is too important for{' '}
           <span className="text-blue-600 block sm:inline">
             fragmented data.

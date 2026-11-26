@@ -69,7 +69,7 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
             <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-extrabold text-slate-900">
+            <h3 className="text-2xl font-bold text-slate-900">
               {mode === 'signin' ? 'Session Authenticated' : 'Welcome to Fitness'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
@@ -99,7 +99,7 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
               </span>
             </div>
 
-            <h3 className="text-2xl font-black text-slate-900 tracking-tight mb-2">
+            <h3 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
               {mode === 'signin' ? 'Sign into your account' : 'Start your unified health journey'}
             </h3>
             <p className="text-xs text-slate-500 mb-6">

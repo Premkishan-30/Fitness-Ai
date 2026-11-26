@@ -106,7 +106,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
             <Activity className="w-3.5 h-3.5" />
             <span>PRODUCT DASHBOARD SHOWCASE</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-3xl sm:text-5xl font-bold text-slate-900 tracking-tight">
             Every vital metric,{' '}
             <span className="text-blue-600">intelligently synthesized</span>
           </h2>
@@ -173,7 +173,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 </div>
               </div>
               <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-4xl font-black text-slate-900">94</span>
+                <span className="text-4xl font-bold text-slate-900">94</span>
                 <span className="text-sm font-semibold text-emerald-600">%</span>
                 <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full ml-auto border border-emerald-200">
                   +8% Baseline
@@ -198,7 +198,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 </div>
               </div>
               <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-4xl font-black text-slate-900">91</span>
+                <span className="text-4xl font-bold text-slate-900">91</span>
                 <span className="text-xs text-slate-400 font-medium">Score</span>
                 <span className="text-sm font-bold text-indigo-600 ml-auto">7h 52m</span>
               </div>
@@ -226,11 +226,11 @@ export default function DashboardShowcase({ onOpenAuth }) {
               </div>
               <div className="flex items-baseline justify-between mb-2">
                 <div>
-                  <span className="text-3xl font-black text-slate-900">88</span>
+                  <span className="text-3xl font-bold text-slate-900">88</span>
                   <span className="text-xs text-slate-500 ml-1 font-medium">ms (HRV)</span>
                 </div>
                 <div>
-                  <span className="text-2xl font-black text-blue-600">48</span>
+                  <span className="text-2xl font-bold text-blue-600">48</span>
                   <span className="text-xs text-slate-500 ml-1 font-medium">bpm</span>
                 </div>
               </div>
@@ -253,7 +253,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 </div>
               </div>
               <div className="flex items-baseline gap-2 mb-2">
-                <span className="text-4xl font-black text-slate-900">15.2</span>
+                <span className="text-4xl font-bold text-slate-900">15.2</span>
                 <span className="text-xs text-slate-400 font-medium">/ 21.0</span>
                 <span className="text-xs font-bold text-amber-600 ml-auto">
                   2,420 Active kcal
@@ -344,7 +344,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
 
                       <span
                         className={`text-xs font-bold transition-colors ${
-                          isSelected ? 'text-blue-600 font-black' : 'text-slate-500'
+                          isSelected ? 'text-blue-600 font-bold' : 'text-slate-500'
                         }`}
                       >
                         {d.day}
