@@ -1,0 +1,21 @@
+.mv-button,
+.mv-card,
+.mv-pill,
+.mv-progress {
+  box-sizing: border-box;
+}
+
+.mv-button {
+  text-decoration: none;
+}
+
+.mv-button:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+  transform: none;
+}
+
+.mv-card--interactive:focus-within {
+  outline: 3px solid var(--mv-pink);
+  outline-offset: 3px;
+}

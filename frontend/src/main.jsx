@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/figtree'
 import './index.css'
+import './designSystem.css'
 if (import.meta.env.DEV) {
   import('./contrastAudit.js')
 }
