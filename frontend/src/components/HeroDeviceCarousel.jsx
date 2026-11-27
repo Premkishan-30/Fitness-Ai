@@ -103,13 +103,6 @@ const DEVICE_IMAGES = DEVICE_DETAILS.map((device) => ({
   src: CAROUSEL_CONFIG.images[device.id],
 }));
 
-function preloadImages() {
-  DEVICE_IMAGES.forEach(({ src }) => {
-    const image = new Image();
-    image.src = src;
-  });
-}
-
 export default function HeroDeviceCarousel({ heroRef }) {
   const { introDone } = useIntro();
   const [activeIndex, setActiveIndex] = useState(0);
@@ -131,16 +124,12 @@ export default function HeroDeviceCarousel({ heroRef }) {
   const timerRef = useRef(null);
   const cycleStartedAtRef = useRef(null);
   const remainingMsRef = useRef(CAROUSEL_CONFIG.cycleDuration * 1000);
-  const isPlaying = introDone && isInView && !isHovered && !hasFocus && isTabVisible;
+  const isPlaying = introDone && isInView && !isHovered && !hasFocus && isTabVisible && !prefersReducedMotion;
   const isPlayingRef = useRef(isPlaying);
 
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
-
-  useEffect(() => {
-    preloadImages();
-  }, []);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -188,21 +177,21 @@ export default function HeroDeviceCarousel({ heroRef }) {
         : [values.throwScale * baseScale, values.landingScale * baseScale, baseScale, baseScale, baseScale, baseScale, baseScale, baseScale, values.exitScale * baseScale],
       rotateX: prefersReducedMotion
         ? noTransform
-        : [values.throwRotateX, 0, 0, 0, 0, 0, 0, 0, 0],
+        : isCompact ? noTransform : [values.throwRotateX, 0, 0, 0, 0, 0, 0, 0, 0],
       rotateY: prefersReducedMotion
         ? noTransform
-        : [values.throwRotateY, 0, 0, 0, 0, -values.tiltY, values.tiltY, 0, 0],
+        : isCompact ? noTransform : [values.throwRotateY, 0, 0, 0, 0, -values.tiltY, values.tiltY, 0, 0],
       rotateZ: prefersReducedMotion
         ? noTransform
-        : [values.throwRotateZ, 0, 0, 0, 0, 0, 0, 0, values.exitRotateZ],
+        : isCompact ? noTransform : [values.throwRotateZ, 0, 0, 0, 0, 0, 0, 0, values.exitRotateZ],
       z: prefersReducedMotion
         ? noTransform
-        : [values.throwDepth, 0, 0, 0, 0, 0, 0, 0, values.exitDepth],
+        : isCompact ? noTransform : [values.throwDepth, 0, 0, 0, 0, 0, 0, 0, values.exitDepth],
       y: prefersReducedMotion
         ? noTransform
         : [values.throwY, 0, 0, -values.floatY, 0, -values.floatY, values.floatY, 0, values.exitY],
       opacity: prefersReducedMotion
-        ? [0, 1, 1, 1, 1, 1, 1, 0, 0]
+        ? Array(9).fill(1)
         : [0, 1, 1, 1, 1, 1, 1, 1, 0],
     }, {
       duration,
@@ -220,7 +209,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
       y: prefersReducedMotion
         ? noTransform
         : [values.shadowLift, 0, 0, 0, 0, 0, 0, 0, values.shadowLift],
-      opacity: [0, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0],
+      opacity: prefersReducedMotion ? Array(9).fill(0.25) : [0, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0],
     }, {
       duration,
       times: FRAME_TIMES,
@@ -232,7 +221,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
     });
     const copyMotion = animate(copyRef.current, {
       opacity: prefersReducedMotion
-        ? [0, 1, 1, 1, 1, 1, 0, 0, 0]
+        ? Array(9).fill(1)
         : [0, 0, 0, 1, 1, 1, 1, 0, 0],
     }, {
       duration,

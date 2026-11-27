@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { 
   X, 
   CheckCircle2, 
@@ -13,10 +14,19 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
   const [wearable, setWearable] = useState('Apple HealthKit / Apple Watch');
   const [goal, setGoal] = useState('Optimize autonomic recovery & sleep');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [step, setStep] = useState(1);
+
+  const close = () => {
+    setStep(1);
+    onClose();
+  };
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        setStep(1);
+        onClose();
+      }
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
@@ -28,8 +38,6 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSuccess(true);
@@ -39,37 +47,68 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
     setIsSuccess(false);
     setName('');
     setEmail('');
+    setStep(1);
     onClose();
     onContinue?.();
   };
 
+  const totalSteps = mode === 'signin' ? 1 : 2;
+
   return (
-    <div
+    <AnimatePresence initial={false}>
+    {isOpen && <motion.div
       role="dialog"
       aria-modal="true"
+      aria-labelledby="early-access-title"
       data-lenis-prevent
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+      className="early-access-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.18 }}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
     >
       {/* Click outside backdrop */}
-      <div className="absolute inset-0" onClick={onClose} />
 
       {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl z-10 animate-in zoom-in-95 duration-200 p-6 sm:p-8 text-slate-900">
+      <motion.div
+        className="early-access-card relative w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl z-10 p-6 sm:p-8 text-slate-900"
+        initial={{ opacity: 0, scale: 0.92, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.94, y: 10 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+      >
         {/* Close button */}
         <button
-          onClick={onClose}
+          type="button"
+          onClick={close}
           className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           aria-label="Close dialog"
+          data-cursor-label="close"
         >
           <X className="w-5 h-5" />
         </button>
 
         {isSuccess ? (
-          <div className="text-center py-6 space-y-4">
+          <motion.div className="early-access-success text-center py-6 space-y-4" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+            <div className="mv-confetti" aria-hidden="true">
+              {Array.from({ length: 14 }, (_, index) => (
+                <i
+                  key={index}
+                  style={{
+                    '--mv-confetti-x': `${Math.cos((index / 14) * Math.PI * 2) * 180}px`,
+                    '--mv-confetti-y': `${Math.sin((index / 14) * Math.PI * 2) * 140}px`,
+                    '--mv-confetti-color': ['var(--mv-lime)', 'var(--mv-pink)', 'var(--mv-sky)', 'var(--mv-yellow)'][index % 4],
+                  }}
+                />
+              ))}
+            </div>
             <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-bold text-slate-900">
+            <h3 id="early-access-title" className="text-2xl font-bold text-slate-900">
               {mode === 'signin' ? 'Session Authenticated' : 'Welcome to Fitness'}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
@@ -86,7 +125,7 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
                 Return to Dashboard Preview
               </button>
             </div>
-          </div>
+          </motion.div>
         ) : (
           <div>
             {/* Header */}
@@ -99,7 +138,7 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
               </span>
             </div>
 
-            <h3 className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
+            <h3 id="early-access-title" className="text-2xl font-bold text-slate-900 tracking-tight mb-2">
               {mode === 'signin' ? 'Sign into your account' : 'Start your unified health journey'}
             </h3>
             <p className="text-xs text-slate-500 mb-6">
@@ -108,9 +147,26 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
                 : 'Connect your sensors, sync lab tests, and unlock autonomous physiological guidance.'}
             </p>
 
+            {mode !== 'signin' && (
+              <div className="early-access-progress" role="progressbar" aria-label="Setup progress" aria-valuemin={1} aria-valuemax={totalSteps} aria-valuenow={step}>
+                <span>Step {step} of {totalSteps}</span>
+                <i><b style={{ width: `${(step / totalSteps) * 100}%` }} /></i>
+              </div>
+            )}
+
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {mode !== 'signin' && (
+            <form
+              onSubmit={(event) => {
+                if (mode !== 'signin' && step === 1) {
+                  event.preventDefault();
+                  if (event.currentTarget.reportValidity()) setStep(2);
+                  return;
+                }
+                handleSubmit(event);
+              }}
+              className="space-y-4"
+            >
+              {mode !== 'signin' && step === 1 && (
                 <div>
                   <label htmlFor="access-name" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
                     Full Name
@@ -142,7 +198,7 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
                 />
               </div>
 
-              {mode !== 'signin' && (
+              {mode !== 'signin' && step === 2 && (
                 <>
                   <div>
                     <label htmlFor="access-wearable" className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -185,13 +241,28 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
                 </>
               )}
 
-              <button
-                type="submit"
-                className="w-full py-3.5 mt-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2 group"
-              >
-                <span>{mode === 'signin' ? 'Sign In to Cockpit' : 'Request Early Access Key'}</span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </button>
+              {mode !== 'signin' && step === 2 && (
+                <button type="button" className="early-access-back" onClick={() => setStep(1)}>Back</button>
+              )}
+              {mode !== 'signin' && step === 1 ? (
+                <button
+                  type="button"
+                  className="early-access-next w-full py-3.5 mt-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2"
+                  onClick={(event) => {
+                    if (event.currentTarget.form.reportValidity()) setStep(2);
+                  }}
+                >
+                  Continue <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  className="early-access-next w-full py-3.5 mt-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 group"
+                >
+                  <span>{mode === 'signin' ? 'Sign In to Cockpit' : 'Request Early Access Key'}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </button>
+              )}
             </form>
 
             {/* Security notice */}
@@ -201,7 +272,8 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
             </div>
           </div>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>}
+    </AnimatePresence>
   );
 }

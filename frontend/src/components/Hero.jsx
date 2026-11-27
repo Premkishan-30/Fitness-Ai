@@ -1,10 +1,85 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { Activity, ArrowRight, Check, ChevronRight, CircleHelp, Heart, ShieldCheck, Sparkles, Watch, X } from 'lucide-react';
+import { useIntro } from '../introContext';
 import './Hero.css';
 
 const DEVICE_OPTIONS = ['Apple Watch', 'Garmin', 'Fitbit', 'Oura', 'Wear OS'];
 const HeroDeviceCarousel = lazy(() => import('./HeroDeviceCarousel'));
+const DeviceStage3D = lazy(() => import('./DeviceStage3D'));
+
+function canUse3DPreview() {
+  const connection = navigator.connection;
+  const memory = navigator.deviceMemory || 8;
+  const cores = navigator.hardwareConcurrency || 8;
+  return window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)').matches
+    && memory >= 6
+    && cores >= 6
+    && !connection?.saveData;
+}
+
+function MagneticButton({ onClick, children }) {
+  const x = useSpring(useMotionValue(0), { stiffness: 300, damping: 20 });
+  const y = useSpring(useMotionValue(0), { stiffness: 300, damping: 20 });
+
+  const handlePointerMove = (event) => {
+    if (event.pointerType === 'touch') return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    x.set((event.clientX - bounds.left - bounds.width / 2) * 0.16);
+    y.set((event.clientY - bounds.top - bounds.height / 2) * 0.16);
+  };
+
+  const reset = () => {
+    x.set(0);
+    y.set(0);
+  };
+
+  return (
+    <motion.button
+      type="button"
+      className="watch-story__primary"
+      onClick={onClick}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={reset}
+      style={{ x, y }}
+      data-cursor-label="start"
+    >
+      {children}
+    </motion.button>
+  );
+}
+
+function HeroStats({ x, y }) {
+  const stats = [
+    { label: 'Sleep', value: '7h 42m', tone: 'lime' },
+    { label: 'Recovery', value: '86', tone: 'pink' },
+    { label: 'Activity', value: '42m', tone: 'sky' },
+  ];
+
+  return (
+    <div className="watch-stats" aria-label="Illustrative demo metrics">
+      {stats.map(({ label, value, tone }, index) => (
+        <motion.article
+          className={`watch-stat watch-stat--${tone}`}
+          key={label}
+          style={{ x, y }}
+          initial={{ opacity: 0, y: 12, rotate: index % 2 ? 5 : -5 }}
+          animate={{ opacity: 1, y: 0, rotate: index % 2 ? 3 : -3 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.35 + index * 0.1 }}
+        >
+          <small>DEMO · {label}</small>
+          <strong>{value}</strong>
+        </motion.article>
+      ))}
+    </div>
+  );
+}
+
+const storyItemVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 20 } },
+};
 
 function ConnectionModal({ onClose }) {
   const [selectedDevice, setSelectedDevice] = useState('');
@@ -96,47 +171,102 @@ function ConnectionModal({ onClose }) {
 
 export default function Hero({ onOpenAuth }) {
   const [isConnectionOpen, setIsConnectionOpen] = useState(false);
+  const [use3D, setUse3D] = useState(() => canUse3DPreview());
   const heroRef = useRef(null);
+  const statX = useMotionValue(0);
+  const statY = useMotionValue(0);
+  const statSpringX = useSpring(statX, { stiffness: 180, damping: 24 });
+  const statSpringY = useSpring(statY, { stiffness: 180, damping: 24 });
+  const { introDone } = useIntro();
+
+  const handleProductPointerMove = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    statX.set((event.clientX - bounds.left - bounds.width / 2) * 0.018);
+    statY.set((event.clientY - bounds.top - bounds.height / 2) * 0.018);
+  };
+  const resetProductPointer = () => {
+    statX.set(0);
+    statY.set(0);
+  };
+
+  useEffect(() => {
+    const preference = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
+    const connection = navigator.connection;
+    const updatePreference = () => setUse3D(canUse3DPreview());
+    preference.addEventListener('change', updatePreference);
+    connection?.addEventListener?.('change', updatePreference);
+    return () => {
+      preference.removeEventListener('change', updatePreference);
+      connection?.removeEventListener?.('change', updatePreference);
+    };
+  }, []);
 
   return (
     <section className="watch-experience surface-dark" id="rail" ref={heroRef}>
       <div className="watch-console">
-        <div className="watch-story">
-          <div className="watch-story__eyebrow">
+        <motion.div
+          className="watch-story"
+          initial="hidden"
+          animate={introDone ? 'visible' : 'hidden'}
+          variants={{
+            hidden: {},
+            visible: { transition: { staggerChildren: 0.08, delayChildren: 0.08 } },
+          }}
+        >
+          <motion.div className="watch-story__eyebrow" variants={storyItemVariants}>
             <span className="watch-story__pulse" />
             <Sparkles size={15} />
             <span>YOUR PERSONAL HEALTH INTELLIGENCE</span>
-          </div>
-          <h1 className="watch-story__title">
-            <span className="watch-story__title-line"><span className="watch-story__title-line-inner">Every device.</span></span>
-            <span className="watch-story__title-line"><span className="watch-story__title-line-inner">One health picture.</span></span>
-          </h1>
-          <p className="watch-story__description">
+          </motion.div>
+          <motion.h1 className="watch-story__title" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08 } } }}>
+            {['Every device.', 'One health picture.'].map((line) => (
+              <span className="watch-story__title-line" key={line}>
+                {line.split(' ').map((word, index) => (
+                  <motion.span
+                    className="watch-story__title-line-inner"
+                    key={`${line}-${word}-${index}`}
+                    variants={storyItemVariants}
+                  >
+                    {word}
+                  </motion.span>
+                ))}
+              </span>
+            ))}
+          </motion.h1>
+          <motion.p className="watch-story__description" variants={storyItemVariants}>
             Watches, phones, rings, and tablets, understood together by one AI.
-          </p>
-          <div className="watch-story__actions">
-            <button type="button" className="watch-story__primary" onClick={() => onOpenAuth('signup')}>
+          </motion.p>
+          <motion.div className="watch-story__actions" variants={storyItemVariants}>
+            <MagneticButton onClick={() => onOpenAuth('signup')}>
               Get Started <ArrowRight size={16} />
-            </button>
+            </MagneticButton>
             <button type="button" className="watch-story__secondary" onClick={() => setIsConnectionOpen(true)}>
               See how it works <ChevronRight size={16} />
             </button>
-          </div>
-          <div className="watch-story__trust">
+          </motion.div>
+          <motion.div className="watch-story__trust" variants={storyItemVariants}>
             <span><ShieldCheck size={15} /> Private by design</span>
             <i />
             <span><Activity size={15} /> Your health, in context</span>
-          </div>
-          <div className="watch-story__feature">
+          </motion.div>
+          <motion.div className="watch-story__feature" variants={storyItemVariants}>
             <span>01 / Health overview</span>
             <p>Bring sleep, recovery, and activity together in one clear health snapshot.</p>
-          </div>
-        </div>
-        <div className="watch-product">
-          <Suspense fallback={<div className="device-stage__fallback" role="img" aria-label="Loading device carousel" />}>
-            <HeroDeviceCarousel heroRef={heroRef} />
+          </motion.div>
+        </motion.div>
+        <motion.div
+          className="watch-product"
+          onPointerMove={handleProductPointerMove}
+          onPointerLeave={resetProductPointer}
+          initial={{ opacity: 0, y: 18 }}
+          animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 24, delay: 0.18 }}
+        >
+          <Suspense fallback={<div className="device-stage__fallback" role="status" aria-label="Loading device preview" />}>
+            {use3D ? <DeviceStage3D /> : <HeroDeviceCarousel heroRef={heroRef} />}
           </Suspense>
-        </div>
+          <HeroStats x={statSpringX} y={statSpringY} />
+        </motion.div>
       </div>
       {isConnectionOpen && createPortal(
         <ConnectionModal onClose={() => setIsConnectionOpen(false)} />,

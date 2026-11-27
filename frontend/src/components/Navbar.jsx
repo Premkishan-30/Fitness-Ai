@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Activity, Menu, X, ArrowRight } from 'lucide-react';
 import { useSmoothScroll } from '../smoothScrollContext';
 
@@ -7,13 +8,32 @@ export default function Navbar({ onOpenAuth }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('rail');
+  const [hidden, setHidden] = useState(false);
+  const previousScrollY = useRef(0);
 
   useEffect(() => {
+    let frame = 0;
     const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+        setScrolled(currentY > 16);
+        if (currentY < 80 || document.activeElement?.closest('.site-navbar')) {
+          setHidden(false);
+        } else if (currentY > previousScrollY.current + 4) {
+          setHidden(true);
+        } else if (currentY < previousScrollY.current - 4) {
+          setHidden(false);
+        }
+        previousScrollY.current = currentY;
+        frame = 0;
+      });
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   useEffect(() => {
@@ -48,12 +68,12 @@ export default function Navbar({ onOpenAuth }) {
   };
 
   return (
-    <header
-      className={`site-navbar surface-dark fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'py-3'
-          : 'py-4'
-      }`}
+    <motion.header
+      className={`site-navbar surface-dark fixed z-50${scrolled ? ' is-scrolled' : ''}`}
+      initial={false}
+      animate={{ y: hidden ? '-125%' : '0%', opacity: hidden ? 0 : 1 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+      inert={hidden}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
@@ -63,6 +83,7 @@ export default function Navbar({ onOpenAuth }) {
             onClick={(e) => handleLinkClick(e, '#rail')}
             className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg p-1"
             aria-label="Fitness Homepage"
+            data-cursor-label="home"
           >
             <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm shadow-blue-500/25 transition-transform duration-300 group-hover:scale-105">
               <Activity className="w-5 h-5 text-white animate-pulse" />
@@ -100,6 +121,7 @@ export default function Navbar({ onOpenAuth }) {
             <button
               onClick={() => onOpenAuth('signin')}
               type="button"
+              data-cursor-label="sign in"
               className="site-navbar__signin px-4 py-2 text-sm font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-xl"
             >
               Sign in
@@ -107,6 +129,7 @@ export default function Navbar({ onOpenAuth }) {
             <button
               onClick={() => onOpenAuth('signup')}
               type="button"
+              data-cursor-label="start"
               className="px-5 py-2.5 rounded-xl text-sm font-semibold text-dark bg-accent hover:bg-accent-hover shadow-sm shadow-[0_8px_18px_var(--accent-glow)] transition-all duration-200 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center gap-2"
             >
               <span>Get Started</span>
@@ -118,6 +141,8 @@ export default function Navbar({ onOpenAuth }) {
           <div className="flex sm:hidden items-center gap-2">
             <button
               onClick={() => onOpenAuth('signup')}
+              type="button"
+              data-cursor-label="start"
               className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-dark text-xs font-semibold shadow-sm"
             >
               Get Started
@@ -125,6 +150,7 @@ export default function Navbar({ onOpenAuth }) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              data-cursor-label={mobileMenuOpen ? 'close' : 'menu'}
               className="site-navbar__menu-toggle p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
@@ -135,8 +161,15 @@ export default function Navbar({ onOpenAuth }) {
         </div>
 
         {/* Mobile Dropdown Menu */}
+        <AnimatePresence initial={false}>
         {mobileMenuOpen && (
-          <div className="site-navbar__mobile sm:hidden mt-3 p-4 rounded-2xl shadow-xl space-y-4 animate-in fade-in slide-in-from-top-3 duration-200">
+          <motion.div
+            className="site-navbar__mobile sm:hidden mt-3 p-4 rounded-2xl shadow-xl space-y-4"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+          >
             <div className="grid grid-cols-2 gap-1.5">
               {navLinks.map((link) => (
                 <a
@@ -172,9 +205,10 @@ export default function Navbar({ onOpenAuth }) {
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
       </div>
-    </header>
+    </motion.header>
   );
 }
