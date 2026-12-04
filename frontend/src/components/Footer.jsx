@@ -128,6 +128,8 @@ export default function Footer({ onOpenAuth }) {
           ))}
         </div>
 
+        <div className="site-footer__wordmark" aria-hidden="true">Fitness<span>AI</span></div>
+
         {/* Bottom Legal & Medical Disclaimers */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Fitness Inc. All rights reserved.</p>

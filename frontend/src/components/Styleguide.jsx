@@ -12,6 +12,10 @@ const palette = [
 const contrastPairs = [
   { label: 'Ink on white surface', foreground: '#17182A', background: '#FFFFFF' },
   { label: 'Muted text on white surface', foreground: '#55596D', background: '#FFFFFF' },
+  { label: 'Ink on paper', foreground: '#17182A', background: '#F7F6F1' },
+  { label: 'Muted text on paper', foreground: '#55596D', background: '#F7F6F1' },
+  { label: 'Ink on page', foreground: '#17182A', background: '#F1F1F8' },
+  { label: 'Muted text on page', foreground: '#55596D', background: '#F1F1F8' },
   { label: 'White text on navy', foreground: '#FFFFFF', background: '#14248A' },
   { label: 'Navy text on lime button', foreground: '#14248A', background: '#D8FF3E' },
   ...palette.slice(1).map(({ name, value, foreground }) => ({
@@ -21,6 +25,8 @@ const contrastPairs = [
   })),
   { label: 'Dark text on dark surface', foreground: '#F7F6F1', background: '#20233A' },
   { label: 'Muted text on dark surface', foreground: '#C3C6D8', background: '#20233A' },
+  { label: 'Dark text on dark page', foreground: '#F7F6F1', background: '#101222' },
+  { label: 'Muted text on dark page', foreground: '#C3C6D8', background: '#101222' },
 ];
 
 function luminance(hex) {

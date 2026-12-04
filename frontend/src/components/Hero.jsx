@@ -172,6 +172,7 @@ function ConnectionModal({ onClose }) {
 export default function Hero({ onOpenAuth }) {
   const [isConnectionOpen, setIsConnectionOpen] = useState(false);
   const [use3D, setUse3D] = useState(() => canUse3DPreview());
+  const [is3DReady, setIs3DReady] = useState(false);
   const heroRef = useRef(null);
   const statX = useMotionValue(0);
   const statY = useMotionValue(0);
@@ -192,7 +193,10 @@ export default function Hero({ onOpenAuth }) {
   useEffect(() => {
     const preference = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
     const connection = navigator.connection;
-    const updatePreference = () => setUse3D(canUse3DPreview());
+    const updatePreference = () => {
+      setUse3D(canUse3DPreview());
+      setIs3DReady(false);
+    };
     preference.addEventListener('change', updatePreference);
     connection?.addEventListener?.('change', updatePreference);
     return () => {
@@ -201,8 +205,27 @@ export default function Hero({ onOpenAuth }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (!use3D || !introDone) {
+      return undefined;
+    }
+
+    let idleCallback = null;
+    let fallbackTimer = null;
+    if ('requestIdleCallback' in window) {
+      idleCallback = window.requestIdleCallback(() => setIs3DReady(true), { timeout: 1400 });
+    } else {
+      fallbackTimer = window.setTimeout(() => setIs3DReady(true), 900);
+    }
+
+    return () => {
+      if (idleCallback !== null) window.cancelIdleCallback(idleCallback);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [introDone, use3D]);
+
   return (
-    <section className="watch-experience surface-dark" id="rail" ref={heroRef}>
+    <section className="watch-experience surface-dark" id="hero" ref={heroRef}>
       <div className="watch-console">
         <motion.div
           className="watch-story"
@@ -263,7 +286,7 @@ export default function Hero({ onOpenAuth }) {
           transition={{ type: 'spring', stiffness: 300, damping: 24, delay: 0.18 }}
         >
           <Suspense fallback={<div className="device-stage__fallback" role="status" aria-label="Loading device preview" />}>
-            {use3D ? <DeviceStage3D /> : <HeroDeviceCarousel heroRef={heroRef} />}
+            {use3D && is3DReady ? <DeviceStage3D /> : <HeroDeviceCarousel heroRef={heroRef} />}
           </Suspense>
           <HeroStats x={statSpringX} y={statSpringY} />
         </motion.div>

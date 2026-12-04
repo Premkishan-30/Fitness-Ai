@@ -96,6 +96,7 @@ export default function ScienceSection() {
 
   return (
     <section
+      id="science"
       ref={sectionRef}
       className="py-20 md:py-32 relative overflow-hidden bg-slate-50/70 border-t border-slate-200"
     >

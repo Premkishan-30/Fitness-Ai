@@ -7,7 +7,7 @@ export default function Navbar({ onOpenAuth }) {
   const { scrollTo } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('rail');
+  const [activeSection, setActiveSection] = useState('hero');
   const [hidden, setHidden] = useState(false);
   const previousScrollY = useRef(0);
 
@@ -37,18 +37,31 @@ export default function Navbar({ onOpenAuth }) {
   }, []);
 
   useEffect(() => {
-    const sections = ['platform', 'rail', 'showcase', 'integrations']
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-    if (!sections.length) return undefined;
     const observer = new IntersectionObserver((entries) => {
       const visible = entries
         .filter((entry) => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (visible) setActiveSection(visible.target.id);
     }, { rootMargin: '-92px 0px -52% 0px', threshold: [0.05, 0.2, 0.5] });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+
+    const observedSections = new Set();
+    const observeSections = () => {
+      ['hero', 'platform', 'rail', 'showcase', 'dashboard', 'how-it-works', 'coach', 'integrations']
+        .forEach((id) => {
+          const section = document.getElementById(id);
+          if (!section || observedSections.has(section)) return;
+          observedSections.add(section);
+          observer.observe(section);
+        });
+    };
+    const mutations = new MutationObserver(observeSections);
+    mutations.observe(document.body, { childList: true, subtree: true });
+    observeSections();
+
+    return () => {
+      mutations.disconnect();
+      observer.disconnect();
+    };
   }, []);
 
   const navLinks = [
@@ -79,8 +92,8 @@ export default function Navbar({ onOpenAuth }) {
         <div className="flex items-center justify-between">
           {/* Brand Wordmark matching Figma */}
           <a
-            href="#rail"
-            onClick={(e) => handleLinkClick(e, '#rail')}
+            href="#hero"
+            onClick={(e) => handleLinkClick(e, '#hero')}
             className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg p-1"
             aria-label="Fitness Homepage"
             data-cursor-label="home"

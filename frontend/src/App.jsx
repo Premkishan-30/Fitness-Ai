@@ -8,13 +8,19 @@ import { useSmoothScroll } from './smoothScrollContext';
 import { IntroContext } from './introContext';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import FragmentedProblem from './components/FragmentedProblem';
-import MobileShowcase from './components/MobileShowcase';
-import Integrations from './components/Integrations';
-import CtaSection from './components/CtaSection';
 import Footer from './components/Footer';
 import EarlyAccessModal from './components/EarlyAccessModal';
 import CustomCursor from './components/CustomCursor';
+
+const FragmentedProblem = lazy(() => import('./components/FragmentedProblem.jsx'));
+const HorizontalRail = lazy(() => import('./components/HorizontalRail.jsx'));
+const MobileShowcase = lazy(() => import('./components/MobileShowcase.jsx'));
+const DashboardShowcase = lazy(() => import('./components/DashboardShowcase.jsx'));
+const HowItWorks = lazy(() => import('./components/HowItWorks.jsx'));
+const ScienceSection = lazy(() => import('./components/ScienceSection.jsx'));
+const AiCoach = lazy(() => import('./components/AiCoach.jsx'));
+const Integrations = lazy(() => import('./components/Integrations.jsx'));
+const CtaSection = lazy(() => import('./components/CtaSection.jsx'));
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create('fitnessIntroWipe', 'M0,0 C0.76,0 0.24,1 1,1');
@@ -38,6 +44,37 @@ function RouteSkeleton() {
     <div className="mv-route-skeleton" role="status" aria-label="Loading page">
       <span className="mv-sr-only">Loading page</span>
       <i /><i /><i /><i />
+    </div>
+  );
+}
+
+function DeferredSection({ children, minHeight }) {
+  const sectionRef = useRef(null);
+  const [isNearViewport, setIsNearViewport] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window)) {
+      setIsNearViewport(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setIsNearViewport(true);
+      observer.disconnect();
+    }, { rootMargin: '700px 0px' });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={sectionRef} style={{ minHeight }}>
+      {isNearViewport && (
+        <Suspense fallback={<div className="mv-section-skeleton" style={{ minHeight }} aria-hidden="true" />}>
+          {children}
+        </Suspense>
+      )}
     </div>
   );
 }
@@ -164,7 +201,7 @@ export default function App() {
             if (counterElement) counterElement.textContent = `${Math.round(counter.value)}%`;
           },
         }, 0.4)
-        .to('.site-loader', {
+        .to(introRef.current, {
           yPercent: -100,
           duration: 0.9,
           ease: 'fitnessIntroWipe',
@@ -268,7 +305,7 @@ export default function App() {
                 <Styleguide />
               </Suspense>
             ) : (
-              <div ref={pageRef} className="surface-light min-h-screen bg-light-bg text-dark flex flex-col font-sans selection:bg-blue-600 selection:text-white relative">
+              <div ref={pageRef} className="mv-landing-page surface-light min-h-screen bg-light-bg text-dark flex flex-col font-sans selection:bg-blue-600 selection:text-white relative">
                 {showIntro && (
                   <div ref={introRef} className="site-loader" role="status" aria-live="polite" aria-label="Loading Movenetics">
                     <div className="site-loader__content">
@@ -302,10 +339,33 @@ export default function App() {
 
                 <main ref={mainRef} className="flex-1 w-full overflow-x-clip">
                   <Hero onOpenAuth={handleOpenAuth} />
-                  <FragmentedProblem />
-                  <MobileShowcase onOpenAuth={handleOpenAuth} />
-                  <Integrations onOpenAuth={handleOpenAuth} />
-                  <CtaSection onOpenAuth={handleOpenAuth} />
+                  <DeferredSection minHeight="780px">
+                    <FragmentedProblem />
+                  </DeferredSection>
+                  <DeferredSection minHeight="760px">
+                    <HorizontalRail onOpenAuth={handleOpenAuth} />
+                  </DeferredSection>
+                  <DeferredSection minHeight="180vh">
+                    <MobileShowcase onOpenAuth={handleOpenAuth} />
+                  </DeferredSection>
+                  <DeferredSection minHeight="900px">
+                    <DashboardShowcase onOpenAuth={handleOpenAuth} />
+                  </DeferredSection>
+                  <DeferredSection minHeight="900px">
+                    <HowItWorks onOpenAuth={handleOpenAuth} />
+                  </DeferredSection>
+                  <DeferredSection minHeight="1000px">
+                    <ScienceSection />
+                  </DeferredSection>
+                  <DeferredSection minHeight="900px">
+                    <AiCoach onOpenAuth={handleOpenAuth} />
+                  </DeferredSection>
+                  <DeferredSection minHeight="1100px">
+                    <Integrations onOpenAuth={handleOpenAuth} />
+                  </DeferredSection>
+                  <DeferredSection minHeight="760px">
+                    <CtaSection onOpenAuth={handleOpenAuth} />
+                  </DeferredSection>
                 </main>
 
                 <Footer onOpenAuth={handleOpenAuth} />

@@ -15,8 +15,10 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function CtaSection({ onOpenAuth }) {
   const sectionRef = useRef(null);
+  const confettiTimerRef = useRef(null);
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
@@ -37,15 +39,34 @@ export default function CtaSection({ onOpenAuth }) {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => () => window.clearTimeout(confettiTimerRef.current), []);
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!email || !email.includes('@')) return;
+    setShowConfetti(true);
+    window.clearTimeout(confettiTimerRef.current);
+    confettiTimerRef.current = window.setTimeout(() => setShowConfetti(false), 900);
     setSubmitted(true);
   };
 
   return (
     <section ref={sectionRef} className="cta-band surface-light py-20 md:py-32 relative overflow-hidden border-b border-slate-200">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+        {showConfetti && (
+          <div className="mv-confetti" aria-hidden="true">
+            {Array.from({ length: 18 }, (_, index) => (
+              <i
+                key={index}
+                style={{
+                  '--mv-confetti-x': `${Math.cos((index / 18) * Math.PI * 2) * 190}px`,
+                  '--mv-confetti-y': `${Math.sin((index / 18) * Math.PI * 2) * 145}px`,
+                  '--mv-confetti-color': ['var(--mv-lime)', 'var(--mv-pink)', 'var(--mv-sky)', 'var(--mv-yellow)'][index % 4],
+                }}
+              />
+            ))}
+          </div>
+        )}
         {/* Badge */}
         <div className="cta-reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
           <Sparkles className="w-4 h-4 text-blue-600" />

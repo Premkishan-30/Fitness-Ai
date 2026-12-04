@@ -441,7 +441,17 @@ body.mv-has-cursor textarea {
   padding: 8px 12px;
   background: rgb(20 36 138 / 92%);
   box-shadow: 0 12px 35px rgb(7 9 26 / 20%);
+  scale: 1;
+  transition: scale var(--mv-duration-normal) var(--mv-ease-standard);
   will-change: transform;
+}
+
+.site-navbar.is-scrolled {
+  scale: .94;
+}
+
+.site-navbar.is-showcase-compact {
+  scale: .92;
 }
 
 .site-navbar .bg-accent {
@@ -648,6 +658,14 @@ body.mv-has-cursor textarea {
   pointer-events: none;
 }
 
+.mv-section-skeleton {
+  background: linear-gradient(135deg, var(--mv-paper), var(--mv-page));
+}
+
+.cta-band .mv-confetti {
+  z-index: 20;
+}
+
 .mv-confetti i {
   position: absolute;
   top: 50%;
@@ -667,6 +685,34 @@ body.mv-has-cursor textarea {
 }
 
 @media (max-width: 767px) {
+  html body .mv-landing-page button,
+  html body .mv-landing-page [role='button'] {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  html body .mv-landing-page input,
+  html body .mv-landing-page select,
+  html body .mv-landing-page textarea {
+    min-height: 46px;
+  }
+
+  html body .mv-landing-page a {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+  }
+
+  .site-navbar .site-navbar__menu-toggle {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .site-navbar .bg-accent {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
   .site-navbar {
     top: 8px;
     right: 8px;
@@ -718,6 +764,26 @@ body.mv-has-cursor textarea {
   .mv-route-skeleton {
     grid-template-columns: 1fr;
   }
+
+  .site-navbar.is-scrolled,
+  .site-navbar.is-showcase-compact {
+    scale: .98;
+  }
+
+  .site-navbar button,
+  .site-navbar a,
+  .watch-story__actions button,
+  .health-network-node,
+  .mobile-showcase__steps button,
+  .integrations-minimal__controls nav button,
+  .integration-minimal-card > button,
+  .cta-band button {
+    min-height: 46px;
+  }
+
+  .mv-landing-page .site-footer a {
+    padding-block: 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -729,5 +795,47 @@ body.mv-has-cursor textarea {
 
   .site-navbar {
     will-change: auto;
+    transition-duration: 0.01ms;
+  }
+}
+
+#rail .glass-panel {
+  border-color: var(--mv-border);
+  border-radius: var(--mv-radius-card);
+  background: var(--mv-surface);
+  box-shadow: var(--mv-shadow-card);
+}
+
+#dashboard,
+#how-it-works,
+#science,
+#coach {
+  background-color: var(--mv-paper);
+}
+
+#dashboard .dashboard-card,
+#how-it-works .step-card,
+#science .science-stat-card,
+#science .science-pillar-card {
+  border-color: var(--mv-border);
+  border-radius: var(--mv-radius-card);
+  background: var(--mv-surface);
+  box-shadow: var(--mv-shadow-card);
+  transition: box-shadow var(--mv-duration-normal) var(--mv-ease-standard);
+}
+
+#dashboard .dashboard-card:hover,
+#how-it-works .step-card:hover,
+#science .science-stat-card:hover,
+#science .science-pillar-card:hover {
+  box-shadow: var(--mv-shadow-sticker);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboard .dashboard-card,
+  #how-it-works .step-card,
+  #science .science-stat-card,
+  #science .science-pillar-card {
+    transition-duration: 0.01ms;
   }
 }

@@ -95,6 +95,18 @@ const HEALTH_SOURCES = [
 const ORBIT_CONFIG = {
   center: { x: 500, y: 340 },
   viewBox: { width: 1000, height: 680 },
+  scattered: [
+    { x: 180, y: 96 }, { x: 800, y: 102 }, { x: 220, y: 580 },
+    { x: 780, y: 526 }, { x: 120, y: 366 }, { x: 880, y: 350 },
+    { x: 417, y: 40 }, { x: 565, y: 640 }, { x: 500, y: 100 },
+  ],
+  connected: HEALTH_SOURCES.map((_, index) => {
+    const angle = (-90 + (360 / HEALTH_SOURCES.length) * index) * (Math.PI / 180);
+    return {
+      x: 500 + Math.cos(angle) * 340,
+      y: 340 + Math.sin(angle) * 250,
+    };
+  }),
   orbits: [
     { radiusX: 0.38, radiusY: 0.39, duration: 54, direction: 1, phases: [-90, 45, 180] },
     { radiusX: 0.32, radiusY: 0.32, duration: 54, direction: 1, phases: [-25, 100, 215] },
@@ -102,34 +114,32 @@ const ORBIT_CONFIG = {
   ],
 };
 
-function positionOrbit(network, nodeRefs, lineRefs, elapsedMs) {
+function positionNetwork(network, nodeRefs, lineRefs, positions) {
   const { width, height } = network.getBoundingClientRect();
   if (!width || !height) return;
 
-  const { center, viewBox, orbits } = ORBIT_CONFIG;
+  const { center, viewBox } = ORBIT_CONFIG;
   HEALTH_SOURCES.forEach((source, index) => {
-    const orbitIndex = index % orbits.length;
-    const positionIndex = Math.floor(index / orbits.length);
-    const orbit = orbits[orbitIndex];
-    const phase = orbit.phases[positionIndex] + ((elapsedMs / 1000) / orbit.duration) * 360 * orbit.direction;
-    const angle = (phase * Math.PI) / 180;
-    const x = center.x + Math.cos(angle) * orbit.radiusX * viewBox.width;
-    const y = center.y + Math.sin(angle) * orbit.radiusY * viewBox.height;
+    const point = positions[index];
+    const x = (point.x / viewBox.width) * width;
+    const y = (point.y / viewBox.height) * height;
     const node = nodeRefs.current.get(source.id);
     const line = lineRefs.current.get(source.id);
 
     if (node) {
-      node.style.setProperty('--orbit-x', `${((x / viewBox.width) - 0.5) * width}px`);
-      node.style.setProperty('--orbit-y', `${((y / viewBox.height) - 0.5) * height}px`);
-      node.dataset.tooltipPlacement = y / viewBox.height > 0.54 ? 'above' : 'below';
-      node.dataset.tooltipAlignment = x / viewBox.width < 0.34 ? 'left' : x / viewBox.width > 0.66 ? 'right' : 'center';
+      node.style.setProperty('--orbit-x', `${x - width / 2}px`);
+      node.style.setProperty('--orbit-y', `${y - height / 2}px`);
+      node.dataset.tooltipPlacement = point.y / viewBox.height > 0.54 ? 'above' : 'below';
+      node.dataset.tooltipAlignment = point.x / viewBox.width < 0.34 ? 'left' : point.x / viewBox.width > 0.66 ? 'right' : 'center';
     }
 
     if (line) {
-      const curve = x < center.x ? -26 : 26;
-      const controlX = center.x + ((x - center.x) / 2) + curve;
-      const controlY = center.y + ((y - center.y) / 2);
-      line.setAttribute('d', `M ${center.x} ${center.y} Q ${controlX} ${controlY} ${x} ${y}`);
+      const centerX = (center.x / viewBox.width) * width;
+      const centerY = (center.y / viewBox.height) * height;
+      const curve = x < centerX ? -26 : 26;
+      const controlX = centerX + ((x - centerX) / 2) + curve;
+      const controlY = centerY + ((y - centerY) / 2);
+      line.setAttribute('d', `M ${centerX} ${centerY} Q ${controlX} ${controlY} ${x} ${y}`);
     }
   });
 }
@@ -180,82 +190,76 @@ export default function FragmentedProblem() {
     const network = networkRef.current;
     if (!network) return undefined;
 
-    const shouldAnimate = isInView && !isMobile && !prefersReducedMotion;
-    let startTime = null;
-    let frameId;
-    let elapsedMs = 0;
-    const update = (time) => positionOrbit(network, nodeRefs, lineRefs, time);
-
-    update(0);
-    if (shouldAnimate) {
-      const tick = (time) => {
-        if (startTime === null) startTime = time;
-        elapsedMs = time - startTime;
-        update(elapsedMs);
-        frameId = window.requestAnimationFrame(tick);
-      };
-      frameId = window.requestAnimationFrame(tick);
-    }
-
-    let resizeObserver;
-    const onResize = () => update(shouldAnimate ? elapsedMs : 0);
+    const positions = !isMobile && !prefersReducedMotion
+      ? ORBIT_CONFIG.scattered
+      : ORBIT_CONFIG.connected;
+    const update = () => positionNetwork(network, nodeRefs, lineRefs, positions);
+    update();
     if ('ResizeObserver' in window) {
-      resizeObserver = new ResizeObserver(onResize);
-      resizeObserver.observe(network);
-    } else {
-      window.addEventListener('resize', onResize);
+      const observer = new ResizeObserver(update);
+      observer.observe(network);
+      return () => observer.disconnect();
     }
 
-    return () => {
-      window.cancelAnimationFrame(frameId);
-      if (resizeObserver) resizeObserver.disconnect();
-      else window.removeEventListener('resize', onResize);
-    };
-  }, [isInView, isMobile, prefersReducedMotion]);
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [isMobile, prefersReducedMotion]);
 
   useEffect(() => {
     const network = networkRef.current;
-    if (prefersReducedMotion || !network) return undefined;
+    if (prefersReducedMotion || isMobile || !network) return undefined;
 
     const ctx = gsap.context(() => {
       const nodes = gsap.utils.toArray('.health-network-node', network);
       const lines = gsap.utils.toArray('.health-network-line', network);
+      const { width, height } = network.getBoundingClientRect();
+      const { center, viewBox, scattered, connected } = ORBIT_CONFIG;
+      positionNetwork(network, nodeRefs, lineRefs, scattered);
+      gsap.set(nodes, { autoAlpha: 1, scale: 0.82, rotation: (index) => (index % 2 ? 8 : -8) });
+      gsap.set(lines, { autoAlpha: 0.1, strokeDashoffset: 48 });
 
-      gsap.fromTo(nodes,
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          stagger: 0.055,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: network,
-            start: 'top 78%',
-            end: 'center 42%',
-            scrub: 0.75,
-            invalidateOnRefresh: true,
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: network,
+          start: 'center center',
+          end: '+=1100',
+          pin: true,
+          scrub: 0.8,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      nodes.forEach((node, index) => {
+        const to = connected[index];
+        const targetX = (to.x / viewBox.width) * width;
+        const targetY = (to.y / viewBox.height) * height;
+        const centerX = (center.x / viewBox.width) * width;
+        const centerY = (center.y / viewBox.height) * height;
+        const curve = targetX < centerX ? -26 : 26;
+
+        timeline.to(node, {
+          '--orbit-x': `${targetX - width / 2}px`,
+          '--orbit-y': `${targetY - height / 2}px`,
+          rotation: 0,
+          scale: 0.9,
+          ease: 'power2.inOut',
+          duration: 0.82,
+        }, 0.08 + index * 0.025);
+        timeline.to(lines[index], {
+          attr: {
+            d: `M ${centerX} ${centerY} Q ${centerX + ((targetX - centerX) / 2) + curve} ${centerY + ((targetY - centerY) / 2)} ${targetX} ${targetY}`,
           },
-        }
-      );
-
-      gsap.fromTo(lines,
-        { autoAlpha: 0.08 },
-        {
           autoAlpha: 0.76,
-          stagger: 0.045,
+          strokeDashoffset: 0,
           ease: 'none',
-          scrollTrigger: {
-            trigger: network,
-            start: 'top 76%',
-            end: 'center 38%',
-            scrub: 0.9,
-            invalidateOnRefresh: true,
-          },
-        }
-      );
+          duration: 0.8,
+        }, 0.2 + index * 0.025);
+      });
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [prefersReducedMotion]);
+  }, [isMobile, prefersReducedMotion]);
 
   return (
     <section

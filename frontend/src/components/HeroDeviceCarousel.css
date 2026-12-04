@@ -210,3 +210,10 @@
     will-change: auto;
   }
 }
+
+@media (max-width: 767px) {
+  .device-carousel .device-carousel__steps button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
