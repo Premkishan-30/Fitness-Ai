@@ -53,5 +53,120 @@ export default function Integrations({ onOpenAuth }) {
     setSelectedId(id);
   };
   const simulateSync = () => { window.clearInterval(timerRef.current); setProgress(0); setSyncing(true); if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setProgress(100); setSyncing(false); return; } timerRef.current = window.setInterval(() => setProgress((value) => { const next = Math.min(100, value + 4); if (next === 100) { window.clearInterval(timerRef.current); setSyncing(false); } return next; }), 90); };
-  return <section id="integrations" className="integrations-minimal surface-dark" ref={sectionRef}><div className="integrations-split"><DevicePreview selected={selected} syncing={syncing} progress={progress} onSync={simulateSync} onReset={resetSync} /><div className="integrations-split__right"><header className="integrations-minimal__heading"><span><Sparkles size={14} /> INTEGRATIONS</span><h2>Your Health. <em>All Connected.</em></h2><p>Connect wearable devices, health platforms, and clinical data sources in one place.</p><div><b>{INTEGRATIONS.length}</b><small>available integrations</small><i /><b>One</b><small>connected health view</small></div></header><div className="integrations-marquee" role="img" aria-label={`Integration examples: ${INTEGRATIONS.map((item) => item.name).join(', ')}`}><div className="integrations-marquee__track" aria-hidden="true">{[...INTEGRATIONS, ...INTEGRATIONS].map((item, index) => <span className="integrations-marquee__item" key={`${item.id}-${index}`}>{item.name}</span>)}</div></div><div className="integrations-minimal__controls"><label><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search integrations" aria-label="Search integrations" />{query && <button type="button" onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button>}</label><nav aria-label="Integration categories">{FILTERS.map((item) => <button key={item} type="button" className={filter === item ? 'is-active' : ''} onClick={() => setFilter(item)}>{item}</button>)}</nav></div><div className="integration-minimal-grid">{integrations.map((item, index) => { const Icon = item.icon; return <motion.article className={`integration-minimal-card integration-minimal-card--${item.color} ${selectedId === item.id ? 'is-selected' : ''}`} key={item.id} onClick={() => selectIntegration(item.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') selectIntegration(item.id); }} role="button" tabIndex={0} aria-pressed={selectedId === item.id} initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ type: 'spring', stiffness: 300, damping: 24, delay: index * 0.04 }} whileHover={{ y: -4, rotate: -0.5 }} whileTap={{ scale: 0.98 }}><div><span className="integration-minimal-card__icon"><Icon size={19} /></span><i className={item.status === 'Needs review' ? 'is-review' : ''}>{item.status}</i></div><h3>{item.name}</h3><p>{item.description}</p><button type="button" onClick={(event) => { event.stopPropagation(); onOpenAuth('signup'); }}>{item.status === 'Needs review' ? 'View Details' : 'Connect'} <ChevronRight size={14} /></button></motion.article>; })}</div>{!integrations.length && <div className="integration-minimal-empty"><Search size={20} /><strong>No integrations found</strong><span>Try another search or clear your filter.</span><button type="button" onClick={() => { setQuery(''); setFilter('All'); }}>Show all</button></div>}</div></div></section>;
+  return (
+    <section id="integrations" className="integrations-minimal surface-dark" ref={sectionRef}>
+      <div className="integrations-split">
+        <DevicePreview
+          selected={selected}
+          syncing={syncing}
+          progress={progress}
+          onSync={simulateSync}
+          onReset={resetSync}
+        />
+        <div className="integrations-split__right">
+          <header className="integrations-minimal__heading">
+            <span><Sparkles size={14} /> INTEGRATIONS</span>
+            <h2>Your Health. <em>All Connected.</em></h2>
+            <p>Connect wearable devices, health platforms, and clinical data sources in one place.</p>
+            <div>
+              <b>{INTEGRATIONS.length}</b>
+              <small>available integrations</small>
+              <i />
+              <b>One</b>
+              <small>connected health view</small>
+            </div>
+          </header>
+
+          <div
+            className="integrations-marquee"
+            role="img"
+            aria-label={`Integration examples: ${INTEGRATIONS.map((item) => item.name).join(', ')}`}
+          >
+            <div className="integrations-marquee__track" aria-hidden="true">
+              {[...INTEGRATIONS, ...INTEGRATIONS].map((item, index) => (
+                <span className="integrations-marquee__item" key={`${item.id}-${index}`}>
+                  {item.name}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="integrations-minimal__controls">
+            <label>
+              <Search size={17} />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search integrations"
+                aria-label="Search integrations"
+              />
+              {query && (
+                <button type="button" onClick={() => setQuery('')} aria-label="Clear search">
+                  <X size={14} />
+                </button>
+              )}
+            </label>
+            <nav aria-label="Integration categories">
+              {FILTERS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  className={filter === item ? 'is-active' : ''}
+                  onClick={() => setFilter(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="integration-minimal-grid">
+            {integrations.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <motion.article
+                  className={`integration-minimal-card integration-minimal-card--${item.color} ${selectedId === item.id ? 'is-selected' : ''}`}
+                  key={item.id}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 24, delay: index * 0.04 }}
+                  whileHover={{ y: -4, rotate: -0.5 }}
+                  whileTap={{ scale: 0.98 }}
+                >
+                  <button
+                    className="integration-minimal-card__select"
+                    type="button"
+                    aria-pressed={selectedId === item.id}
+                    onClick={() => selectIntegration(item.id)}
+                  >
+                    <span className="integration-minimal-card__header">
+                      <span className="integration-minimal-card__icon"><Icon size={19} /></span>
+                      <i className={item.status === 'Needs review' ? 'is-review' : ''}>{item.status}</i>
+                    </span>
+                    <h3>{item.name}</h3>
+                    <p>{item.description}</p>
+                  </button>
+                  <button className="integration-minimal-card__connect" type="button" onClick={() => onOpenAuth('signup')}>
+                    {item.status === 'Needs review' ? 'View Details' : 'Connect'} <ChevronRight size={14} />
+                  </button>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          {!integrations.length && (
+            <div className="integration-minimal-empty">
+              <Search size={20} />
+              <strong>No integrations found</strong>
+              <span>Try another search or clear your filter.</span>
+              <button type="button" onClick={() => { setQuery(''); setFilter('All'); }}>
+                Show all
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
 }

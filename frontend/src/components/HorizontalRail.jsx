@@ -21,6 +21,7 @@ export default function HorizontalRail({ onOpenAuth }) {
   const containerRef = useRef(null);
   const trackRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [railProgress, setRailProgress] = useState(0);
   const [isDesktop, setIsDesktop] = useState(true);
 
   const panels = [
@@ -428,57 +429,55 @@ export default function HorizontalRail({ onOpenAuth }) {
     },
   ];
 
-  // GSAP Horizontal Pinning Setup
   useEffect(() => {
     const checkWidth = () => {
       setIsDesktop(window.innerWidth >= 1024);
     };
     checkWidth();
     window.addEventListener('resize', checkWidth);
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || window.innerWidth < 1024) {
-      return () => window.removeEventListener('resize', checkWidth);
-    }
-
     const container = containerRef.current;
     const track = trackRef.current;
-    if (!container || !track) return () => window.removeEventListener('resize', checkWidth);
+    if (!container || !track) {
+      window.removeEventListener('resize', checkWidth);
+      return undefined;
+    }
 
-    const ctx = gsap.context(() => {
-      const getScrollAmount = () => {
-        return track.scrollWidth - window.innerWidth + 80;
-      };
-
-      const scrollTween = gsap.to(track, {
+    const media = gsap.matchMedia();
+    media.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      const getScrollAmount = () => Math.max(0, track.scrollWidth - window.innerWidth + 80);
+      gsap.to(track, {
         x: () => -getScrollAmount(),
         ease: 'none',
         scrollTrigger: {
           trigger: container,
           pin: true,
           scrub: 1,
-          start: 'top top',
+          start: () => `top top+=${Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mv-navbar-height')) || 92}`,
           end: () => `+=${getScrollAmount() * 1.15}`,
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onUpdate: (self) => {
-            const raw = self.progress * panels.length;
-            const current = Math.min(Math.floor(raw), panels.length - 1);
-            setActiveIndex(current);
+            setRailProgress(self.progress);
+            const current = Math.min(Math.floor(self.progress * panels.length), panels.length - 1);
+            setActiveIndex((previous) => previous === current ? previous : current);
           },
         },
       });
-
-      return () => {
-        if (scrollTween.scrollTrigger) scrollTween.scrollTrigger.kill();
-      };
     }, container);
 
     return () => {
       window.removeEventListener('resize', checkWidth);
-      ctx.revert();
+      media.revert();
     };
   }, [panels.length]);
+
+  const handleTrackScroll = (event) => {
+    const { scrollLeft, scrollWidth, clientWidth } = event.currentTarget;
+    const progress = scrollWidth > clientWidth ? scrollLeft / (scrollWidth - clientWidth) : 0;
+    setRailProgress(progress);
+    const current = Math.min(Math.floor(progress * panels.length), panels.length - 1);
+    setActiveIndex((previous) => previous === current ? previous : current);
+  };
 
   const scrollToPanel = (idx) => {
     setActiveIndex(idx);
@@ -499,7 +498,7 @@ export default function HorizontalRail({ onOpenAuth }) {
       <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-cyan-600/10 blur-[140px] rounded-full pointer-events-none" />
 
       {/* Header Bar inside the section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
+      <div className="rail-header max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-3">
@@ -514,6 +513,9 @@ export default function HorizontalRail({ onOpenAuth }) {
               Scroll through the full depth of the Fitness platform. Each dimension
               continuously feeds the central reasoning engine.
             </p>
+            <div className="rail-progress" role="progressbar" aria-label="Feature rail progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(railProgress * 100)}>
+              <span style={{ transform: `scaleX(${railProgress})` }} />
+            </div>
           </div>
 
           {/* Progress Indicator & Counter */}
@@ -548,7 +550,7 @@ export default function HorizontalRail({ onOpenAuth }) {
       </div>
 
       {/* Desktop Horizontal Track / Mobile Touch Track */}
-      <div className="w-full pb-16 lg:pb-24 overflow-x-auto lg:overflow-visible no-scrollbar">
+      <div className="rail-track-scroll w-full pb-16 lg:pb-24 overflow-x-auto lg:overflow-visible no-scrollbar" onScroll={handleTrackScroll}>
         <div
           ref={trackRef}
           className="flex flex-row gap-6 sm:gap-8 px-4 sm:px-8 lg:px-16 w-max items-stretch"
@@ -561,6 +563,7 @@ export default function HorizontalRail({ onOpenAuth }) {
               <div
                 id={`rail-panel-${idx}`}
                 key={panel.id}
+                data-tone={['pink', 'lime', 'sky', 'yellow', 'lilac'][idx % 5]}
                 className={`w-[85vw] sm:w-[460px] lg:w-[500px] shrink-0 rounded-3xl p-6 sm:p-8 glass-panel border transition-all duration-500 flex flex-col justify-between ${
                   isActive
                     ? 'border-blue-500/40 shadow-2xl shadow-blue-900/20 bg-dark'

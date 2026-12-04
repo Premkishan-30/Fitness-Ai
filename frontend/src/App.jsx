@@ -234,7 +234,7 @@ export default function App() {
               scrollTrigger: {
                 trigger: target,
                 start: 'top 86%',
-                toggleActions: 'play none none reverse',
+                once: true,
               },
             }
           );
@@ -251,7 +251,7 @@ export default function App() {
           scrollTrigger: {
             trigger: '.site-footer',
             start: 'top 88%',
-            toggleActions: 'play none none reverse',
+            once: true,
           },
         }
       );
@@ -272,6 +272,58 @@ export default function App() {
     }, pageRef);
 
     return () => context.revert();
+  }, [introRevealReady, pathname, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (pathname.startsWith('/app') || pathname === '/styleguide' || prefersReducedMotion) return undefined;
+    const selector = [
+      '.health-network-heading',
+      '.mobile-showcase__intro',
+      '.integrations-minimal__heading',
+      '.site-footer > div > div',
+      '.dashboard-card',
+      '.step-card',
+      '.science-stat-card',
+      '.science-pillar-card',
+      '#coach',
+      '.coach-message',
+      '.cta-heading',
+      '.cta-reveal',
+    ].join(',');
+    const pending = new Map();
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting || pending.has(entry.target)) return;
+        const timer = window.setTimeout(() => {
+          pending.delete(entry.target);
+          if (!entry.target.isConnected || entry.target.closest('[data-qa-hidden]')) return;
+          const style = window.getComputedStyle(entry.target);
+          if (style.visibility !== 'hidden' && Number(style.opacity) >= 0.99) return;
+          gsap.set(entry.target, {
+            autoAlpha: 1,
+            clearProps: 'opacity,visibility,clipPath,transform',
+          });
+        }, 2000);
+        pending.set(entry.target, timer);
+      });
+    });
+    const observeWithin = (root) => {
+      if (root instanceof Element && root.matches(selector)) revealObserver.observe(root);
+      if (root.querySelectorAll) root.querySelectorAll(selector).forEach((target) => revealObserver.observe(target));
+    };
+    const mutationObserver = new MutationObserver((records) => {
+      records.forEach((record) => record.addedNodes.forEach(observeWithin));
+    });
+    const root = pageRef.current;
+    if (!root) return undefined;
+    observeWithin(root);
+    mutationObserver.observe(root, { childList: true, subtree: true });
+    return () => {
+      mutationObserver.disconnect();
+      revealObserver.disconnect();
+      pending.forEach((timer) => window.clearTimeout(timer));
+      pending.clear();
+    };
   }, [introRevealReady, pathname, prefersReducedMotion]);
 
   const handleOpenAuth = (mode = 'signup') => {

@@ -7,7 +7,7 @@ import { OVERVIEW_FEATURE } from './MobileShowcaseData';
 function PhoneScreen({ feature, index, reducedMotion }) {
   const Icon = feature.icon;
   const transition = {
-    duration: reducedMotion ? 0.2 : 0.5,
+    duration: reducedMotion ? 0 : 0.5,
     ease: [0.22, 1, 0.36, 1],
   };
   return <m.div

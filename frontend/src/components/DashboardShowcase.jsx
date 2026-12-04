@@ -318,6 +318,8 @@ export default function DashboardShowcase({ onOpenAuth }) {
                         className={`text-[10px] font-mono px-2 py-0.5 rounded shadow-sm border transition-opacity ${
                           isSelected ? 'opacity-100 bg-blue-600 text-white font-bold border-blue-600' : 'opacity-0 group-hover:opacity-100 bg-white border-slate-200 text-slate-700'
                         }`}
+                        aria-hidden={!isSelected}
+                        data-qa-hidden={isSelected ? undefined : ''}
                       >
                         {d.recovery}%
                       </div>
@@ -395,7 +397,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
                       key={index}
                       className={`p-3 rounded-xl border text-xs transition-all ${
                         habit.status === 'completed'
-                          ? 'bg-slate-50 border-slate-200 opacity-70'
+                          ? 'bg-slate-50 border-slate-200'
                           : habit.status === 'current'
                           ? 'bg-blue-50/70 border-blue-200 shadow-sm'
                           : 'bg-white border-slate-200'

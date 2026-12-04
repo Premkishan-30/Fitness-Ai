@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { Activity, ArrowRight, Check, ChevronRight, CircleHelp, Heart, ShieldCheck, Sparkles, Watch, X } from 'lucide-react';
 import { useIntro } from '../introContext';
 import './Hero.css';
@@ -50,7 +50,7 @@ function MagneticButton({ onClick, children }) {
   );
 }
 
-function HeroStats({ x, y }) {
+function HeroStats({ x, y, reducedMotion }) {
   const stats = [
     { label: 'Sleep', value: '7h 42m', tone: 'lime' },
     { label: 'Recovery', value: '86', tone: 'pink' },
@@ -64,9 +64,9 @@ function HeroStats({ x, y }) {
           className={`watch-stat watch-stat--${tone}`}
           key={label}
           style={{ x, y }}
-          initial={{ opacity: 0, y: 12, rotate: index % 2 ? 5 : -5 }}
+          initial={reducedMotion ? false : { opacity: 0, y: 12, rotate: index % 2 ? 5 : -5 }}
           animate={{ opacity: 1, y: 0, rotate: index % 2 ? 3 : -3 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.35 + index * 0.1 }}
+          transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 20, delay: 0.35 + index * 0.1 }}
         >
           <small>DEMO · {label}</small>
           <strong>{value}</strong>
@@ -174,10 +174,14 @@ export default function Hero({ onOpenAuth }) {
   const [use3D, setUse3D] = useState(() => canUse3DPreview());
   const [is3DReady, setIs3DReady] = useState(false);
   const heroRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion() ?? false;
   const statX = useMotionValue(0);
   const statY = useMotionValue(0);
   const statSpringX = useSpring(statX, { stiffness: 180, damping: 24 });
   const statSpringY = useSpring(statY, { stiffness: 180, damping: 24 });
+  const itemVariants = prefersReducedMotion
+    ? { hidden: { opacity: 1, y: 0 }, visible: { opacity: 1, y: 0, transition: { duration: 0 } } }
+    : storyItemVariants;
   const { introDone } = useIntro();
 
   const handleProductPointerMove = (event) => {
@@ -233,22 +237,22 @@ export default function Hero({ onOpenAuth }) {
           animate={introDone ? 'visible' : 'hidden'}
           variants={{
             hidden: {},
-            visible: { transition: { staggerChildren: 0.08, delayChildren: 0.08 } },
+            visible: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.08, delayChildren: prefersReducedMotion ? 0 : 0.08 } },
           }}
         >
-          <motion.div className="watch-story__eyebrow" variants={storyItemVariants}>
+          <motion.div className="watch-story__eyebrow" variants={itemVariants}>
             <span className="watch-story__pulse" />
             <Sparkles size={15} />
             <span>YOUR PERSONAL HEALTH INTELLIGENCE</span>
           </motion.div>
-          <motion.h1 className="watch-story__title" variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08 } } }}>
+          <motion.h1 className="watch-story__title" variants={{ hidden: {}, visible: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.08 } } }}>
             {['Every device.', 'One health picture.'].map((line) => (
               <span className="watch-story__title-line" key={line}>
                 {line.split(' ').map((word, index) => (
                   <motion.span
                     className="watch-story__title-line-inner"
                     key={`${line}-${word}-${index}`}
-                    variants={storyItemVariants}
+                    variants={itemVariants}
                   >
                     {word}
                   </motion.span>
@@ -256,10 +260,10 @@ export default function Hero({ onOpenAuth }) {
               </span>
             ))}
           </motion.h1>
-          <motion.p className="watch-story__description" variants={storyItemVariants}>
+          <motion.p className="watch-story__description" variants={itemVariants}>
             Watches, phones, rings, and tablets, understood together by one AI.
           </motion.p>
-          <motion.div className="watch-story__actions" variants={storyItemVariants}>
+          <motion.div className="watch-story__actions" variants={itemVariants}>
             <MagneticButton onClick={() => onOpenAuth('signup')}>
               Get Started <ArrowRight size={16} />
             </MagneticButton>
@@ -267,12 +271,12 @@ export default function Hero({ onOpenAuth }) {
               See how it works <ChevronRight size={16} />
             </button>
           </motion.div>
-          <motion.div className="watch-story__trust" variants={storyItemVariants}>
+          <motion.div className="watch-story__trust" variants={itemVariants}>
             <span><ShieldCheck size={15} /> Private by design</span>
             <i />
             <span><Activity size={15} /> Your health, in context</span>
           </motion.div>
-          <motion.div className="watch-story__feature" variants={storyItemVariants}>
+          <motion.div className="watch-story__feature" variants={itemVariants}>
             <span>01 / Health overview</span>
             <p>Bring sleep, recovery, and activity together in one clear health snapshot.</p>
           </motion.div>
@@ -281,14 +285,14 @@ export default function Hero({ onOpenAuth }) {
           className="watch-product"
           onPointerMove={handleProductPointerMove}
           onPointerLeave={resetProductPointer}
-          initial={{ opacity: 0, y: 18 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           animate={introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 24, delay: 0.18 }}
+          transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 24, delay: 0.18 }}
         >
           <Suspense fallback={<div className="device-stage__fallback" role="status" aria-label="Loading device preview" />}>
             {use3D && is3DReady ? <DeviceStage3D /> : <HeroDeviceCarousel heroRef={heroRef} />}
           </Suspense>
-          <HeroStats x={statSpringX} y={statSpringY} />
+          <HeroStats x={statSpringX} y={statSpringY} reducedMotion={prefersReducedMotion} />
         </motion.div>
       </div>
       {isConnectionOpen && createPortal(

@@ -173,6 +173,7 @@
 }
 
 .watch-product {
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 0;
@@ -180,6 +181,45 @@
   height: 100%;
   align-items: stretch;
   justify-content: stretch;
+}
+
+.watch-stats {
+  position: absolute;
+  z-index: 5;
+  right: 3%;
+  bottom: 4%;
+  display: grid;
+  width: min(390px, 88%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.watch-stat {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  padding: 12px;
+  border: 3px solid var(--mv-navy);
+  border-radius: 18px;
+  box-shadow: 0 5px 0 var(--mv-navy);
+  color: var(--mv-ink);
+}
+
+.watch-stat--lime { background: var(--mv-lime); }
+.watch-stat--pink { background: var(--mv-pink); }
+.watch-stat--sky { background: var(--mv-sky); }
+
+.watch-stat small {
+  color: var(--mv-ink);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.watch-stat strong {
+  color: var(--mv-ink);
+  font-size: clamp(.85rem, 1.4vw, 1.15rem);
+  line-height: 1;
 }
 
 .device-stage__fallback {
@@ -393,13 +433,34 @@
   to { transform: rotate(360deg); }
 }
 
+@media (min-width: 701px) and (max-width: 899px) {
+  .watch-product {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .watch-product > .device-carousel {
+    height: auto;
+    min-height: 0;
+  }
+
+  .watch-stats {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    justify-self: end;
+    width: min(390px, 100%);
+    margin-top: 10px;
+  }
+}
+
 @media (max-width: 700px) {
   .watch-console {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     align-content: stretch;
     gap: 8px;
-    padding: 68px 18px 8px;
+    padding: calc(var(--mv-navbar-height) + 24px) 18px 8px;
   }
 
   .watch-story {
@@ -412,6 +473,29 @@
   .watch-product {
     height: 100%;
     min-height: 0;
+  }
+
+  .watch-stats {
+    right: 0;
+    bottom: 5px;
+    left: 0;
+    width: 100%;
+    gap: 5px;
+  }
+
+  .watch-stat {
+    gap: 5px;
+    padding: 8px 6px;
+    border-width: 2px;
+    border-radius: 13px;
+  }
+
+  .watch-stat small {
+    font-size: 6px;
+  }
+
+  .watch-stat strong {
+    font-size: .78rem;
   }
 
   .watch-story__eyebrow {

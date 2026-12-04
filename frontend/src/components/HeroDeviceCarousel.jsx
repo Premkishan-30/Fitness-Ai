@@ -119,7 +119,6 @@ export default function HeroDeviceCarousel({ heroRef }) {
   );
   const deviceRef = useRef(null);
   const shadowRef = useRef(null);
-  const copyRef = useRef(null);
   const playbackRef = useRef([]);
   const timerRef = useRef(null);
   const cycleStartedAtRef = useRef(null);
@@ -174,7 +173,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
     const deviceMotion = animate(deviceRef.current, {
       scale: prefersReducedMotion
         ? Array(9).fill(baseScale)
-        : [values.throwScale * baseScale, values.landingScale * baseScale, baseScale, baseScale, baseScale, baseScale, baseScale, baseScale, values.exitScale * baseScale],
+        : [0.82 * baseScale, values.landingScale * baseScale, baseScale, baseScale, baseScale, baseScale, baseScale, baseScale, 0.82 * baseScale],
       rotateX: prefersReducedMotion
         ? noTransform
         : isCompact ? noTransform : [values.throwRotateX, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -190,9 +189,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
       y: prefersReducedMotion
         ? noTransform
         : [values.throwY, 0, 0, -values.floatY, 0, -values.floatY, values.floatY, 0, values.exitY],
-      opacity: prefersReducedMotion
-        ? Array(9).fill(1)
-        : [0, 1, 1, 1, 1, 1, 1, 1, 0],
+      opacity: Array(9).fill(1),
     }, {
       duration,
       times: FRAME_TIMES,
@@ -219,18 +216,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
       repeat: Infinity,
       repeatType: 'loop',
     });
-    const copyMotion = animate(copyRef.current, {
-      opacity: prefersReducedMotion
-        ? Array(9).fill(1)
-        : [0, 0, 0, 1, 1, 1, 1, 0, 0],
-    }, {
-      duration,
-      times: FRAME_TIMES,
-      ease: 'linear',
-      repeat: Infinity,
-      repeatType: 'loop',
-    });
-    playbackRef.current = [deviceMotion, shadowMotion, copyMotion];
+    playbackRef.current = [deviceMotion, shadowMotion];
 
     if (!isPlayingRef.current) playbackRef.current.forEach((playback) => playback.pause());
     return () => playbackRef.current.forEach((playback) => playback.stop());
@@ -317,7 +303,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
             />
           </div>
         </div>
-        <div className="device-carousel__copy" ref={copyRef}>
+        <div className="device-carousel__copy">
           <div className="device-carousel__card">
             <span>{device.eyebrow}</span>
             <strong>{device.title}</strong>
@@ -330,7 +316,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
                 type="button"
                 className={index === activeIndex ? 'is-active' : ''}
                 onClick={() => handleSelect(index)}
-                aria-label={`Show ${item.name}`}
+                aria-label={`${String(index + 1).padStart(2, '0')} Show ${item.name}`}
                 aria-pressed={index === activeIndex}
               >
                 <span>{String(index + 1).padStart(2, '0')}</span>

@@ -226,6 +226,7 @@ export default function AiCoach({ onOpenAuth }) {
               <div
                 ref={chatContainerRef}
                 className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-white"
+                tabIndex={0}
               >
                 {messages.map((msg, i) => (
                   <div

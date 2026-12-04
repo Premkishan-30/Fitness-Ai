@@ -104,7 +104,7 @@ export default function MobileShowcase({ onOpenAuth }) {
   const feature = FEATURES[activeIndex];
   const ActiveIcon = feature.icon;
   const transition = {
-    duration: reducedMotion ? 0.22 : 0.6,
+    duration: reducedMotion ? 0 : 0.6,
     ease: MOTION_EASE,
   };
 

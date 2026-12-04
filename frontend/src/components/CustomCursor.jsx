@@ -3,14 +3,15 @@ import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 export default function CustomCursor() {
   const [enabled, setEnabled] = useState(() => (
-    window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)').matches
+    window.matchMedia('(pointer: fine)').matches
   ));
   const [label, setLabel] = useState('');
-  const x = useSpring(useMotionValue(-100), { stiffness: 300, damping: 24 });
-  const y = useSpring(useMotionValue(-100), { stiffness: 300, damping: 24 });
+  const [hasMoved, setHasMoved] = useState(false);
+  const x = useSpring(useMotionValue(0), { stiffness: 300, damping: 24 });
+  const y = useSpring(useMotionValue(0), { stiffness: 300, damping: 24 });
 
   useEffect(() => {
-    const preference = window.matchMedia('(pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const preference = window.matchMedia('(pointer: fine)');
     const updatePreference = (event) => setEnabled(event.matches);
     preference.addEventListener('change', updatePreference);
     return () => preference.removeEventListener('change', updatePreference);
@@ -23,6 +24,7 @@ export default function CustomCursor() {
     const handlePointerMove = (event) => {
       x.set(event.clientX);
       y.set(event.clientY);
+      setHasMoved(true);
     };
     const handlePointerOver = (event) => {
       const target = event.target instanceof Element
@@ -46,7 +48,7 @@ export default function CustomCursor() {
     <motion.div
       className={`mv-cursor${label ? ' is-active' : ''}`}
       style={{ x, y }}
-      animate={{ scale: label ? 1 : 0.3, opacity: label ? 1 : 0.72 }}
+      animate={{ scale: label ? 1.12 : 0.72, opacity: hasMoved ? 1 : 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
       aria-hidden="true"
     >

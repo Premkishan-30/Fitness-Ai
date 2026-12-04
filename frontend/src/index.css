@@ -1647,8 +1647,9 @@ button {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  translate: calc(-50% + var(--orbit-x, 0px)) calc(-50% + var(--orbit-y, 0px));
-  transform: none;
+  top: calc(50% + var(--orbit-y, 0px));
+  left: calc(50% + var(--orbit-x, 0px));
+  transform: translate(-50%, -50%);
   border: 1px solid var(--brand-card-border);
   border-radius: 16px;
   background: color-mix(in srgb, var(--brand-card) 96%, transparent);
@@ -1900,7 +1901,7 @@ button {
   }
 }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .health-network-content {
     padding: 56px 15px 42px;
   }
@@ -1986,7 +1987,7 @@ button {
   }
 
   .health-network-node__copy small {
-    font-size: 7px;
+    font-size: 9px;
   }
 
   .health-network-node__copy strong {
@@ -2017,6 +2018,12 @@ button {
     font-size: 15px;
   }
 
+  .feature-pinned-intro {
+    padding: 48px 18px 26px;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 767px) {
   .feature-pinned-intro {
     padding: 48px 18px 26px;
   }

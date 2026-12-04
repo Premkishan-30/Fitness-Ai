@@ -42,9 +42,41 @@ export default function ScrollProvider({ children }) {
     lenis.on('scroll', updateScrollTrigger);
     gsap.ticker.add(updateLenis);
 
-    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 350);
+    let refreshFrame = 0;
+    let active = true;
+    const refresh = () => {
+      if (active) ScrollTrigger.refresh();
+    };
+    const scheduleRefresh = () => {
+      if (!active) return;
+      if (refreshFrame) window.cancelAnimationFrame(refreshFrame);
+      refreshFrame = window.requestAnimationFrame(refresh);
+    };
+    const onImageLoad = (event) => {
+      if (event.target instanceof HTMLImageElement) scheduleRefresh();
+    };
+    window.addEventListener('resize', scheduleRefresh, { passive: true });
+    document.addEventListener('load', onImageLoad, true);
+    const observedMain = document.querySelector('main');
+    let documentHeight = document.documentElement.scrollHeight;
+    const contentObserver = observedMain && 'ResizeObserver' in window
+      ? new ResizeObserver(() => {
+        const nextHeight = document.documentElement.scrollHeight;
+        if (nextHeight === documentHeight) return;
+        documentHeight = nextHeight;
+        scheduleRefresh();
+      })
+      : null;
+    contentObserver?.observe(observedMain);
+    window.requestAnimationFrame(scheduleRefresh);
+    document.fonts?.ready.then(scheduleRefresh);
+
     return () => {
-      window.clearTimeout(timer);
+      active = false;
+      if (refreshFrame) window.cancelAnimationFrame(refreshFrame);
+      contentObserver?.disconnect();
+      window.removeEventListener('resize', scheduleRefresh);
+      document.removeEventListener('load', onImageLoad, true);
       gsap.ticker.remove(updateLenis);
       lenis.off('scroll', updateScrollTrigger);
       if (lenisRef.current === lenis) {

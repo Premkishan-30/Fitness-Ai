@@ -103,8 +103,8 @@ const ORBIT_CONFIG = {
   connected: HEALTH_SOURCES.map((_, index) => {
     const angle = (-90 + (360 / HEALTH_SOURCES.length) * index) * (Math.PI / 180);
     return {
-      x: 500 + Math.cos(angle) * 340,
-      y: 340 + Math.sin(angle) * 250,
+      x: 500 + Math.cos(angle) * 400,
+      y: 340 + Math.sin(angle) * 245,
     };
   }),
   orbits: [
@@ -134,12 +134,10 @@ function positionNetwork(network, nodeRefs, lineRefs, positions) {
     }
 
     if (line) {
-      const centerX = (center.x / viewBox.width) * width;
-      const centerY = (center.y / viewBox.height) * height;
-      const curve = x < centerX ? -26 : 26;
-      const controlX = centerX + ((x - centerX) / 2) + curve;
-      const controlY = centerY + ((y - centerY) / 2);
-      line.setAttribute('d', `M ${centerX} ${centerY} Q ${controlX} ${controlY} ${x} ${y}`);
+      const curve = point.x < center.x ? -26 : 26;
+      const controlX = center.x + ((point.x - center.x) / 2) + curve;
+      const controlY = center.y + ((point.y - center.y) / 2);
+      line.setAttribute('d', `M ${center.x} ${center.y} Q ${controlX} ${controlY} ${point.x} ${point.y}`);
     }
   });
 }
@@ -151,7 +149,7 @@ export default function FragmentedProblem() {
   const lineRefs = useRef(new Map());
   const [activeSourceId, setActiveSourceId] = useState(HEALTH_SOURCES[0].id);
   const [isInView, setIsInView] = useState(false);
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 639px)').matches);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
@@ -159,7 +157,7 @@ export default function FragmentedProblem() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const mobileLayout = window.matchMedia('(max-width: 767px)');
+    const mobileLayout = window.matchMedia('(max-width: 639px)');
     const onReducedMotionChange = (event) => setPrefersReducedMotion(event.matches);
     const onMobileLayoutChange = (event) => setIsMobile(event.matches);
 
@@ -215,7 +213,13 @@ export default function FragmentedProblem() {
       const { width, height } = network.getBoundingClientRect();
       const { center, viewBox, scattered, connected } = ORBIT_CONFIG;
       positionNetwork(network, nodeRefs, lineRefs, scattered);
-      gsap.set(nodes, { autoAlpha: 1, scale: 0.82, rotation: (index) => (index % 2 ? 8 : -8) });
+      gsap.set(nodes, {
+        autoAlpha: 1,
+        xPercent: -50,
+        yPercent: -50,
+        scale: 0.82,
+        rotation: (index) => (index % 2 ? 8 : -8),
+      });
       gsap.set(lines, { autoAlpha: 0.1, strokeDashoffset: 48 });
 
       const timeline = gsap.timeline({
@@ -234,9 +238,7 @@ export default function FragmentedProblem() {
         const to = connected[index];
         const targetX = (to.x / viewBox.width) * width;
         const targetY = (to.y / viewBox.height) * height;
-        const centerX = (center.x / viewBox.width) * width;
-        const centerY = (center.y / viewBox.height) * height;
-        const curve = targetX < centerX ? -26 : 26;
+        const curve = to.x < center.x ? -26 : 26;
 
         timeline.to(node, {
           '--orbit-x': `${targetX - width / 2}px`,
@@ -248,7 +250,7 @@ export default function FragmentedProblem() {
         }, 0.08 + index * 0.025);
         timeline.to(lines[index], {
           attr: {
-            d: `M ${centerX} ${centerY} Q ${centerX + ((targetX - centerX) / 2) + curve} ${centerY + ((targetY - centerY) / 2)} ${targetX} ${targetY}`,
+            d: `M ${center.x} ${center.y} Q ${center.x + ((to.x - center.x) / 2) + curve} ${center.y + ((to.y - center.y) / 2)} ${to.x} ${to.y}`,
           },
           autoAlpha: 0.76,
           strokeDashoffset: 0,
@@ -321,7 +323,6 @@ export default function FragmentedProblem() {
                   else nodeRefs.current.delete(source.id);
                 }}
                 type="button"
-                aria-label={`${source.category}: ${source.name}`}
                 aria-pressed={isActive}
                 aria-describedby={`health-network-tooltip-${source.id}`}
                 onMouseEnter={() => setActiveSourceId(source.id)}
@@ -338,6 +339,7 @@ export default function FragmentedProblem() {
                   className="health-network-tooltip"
                   id={`health-network-tooltip-${source.id}`}
                   role="tooltip"
+                  data-qa-hidden
                 >
                   <strong>{source.name}</strong>
                   <span><b>Measures</b>{source.measures}</span>

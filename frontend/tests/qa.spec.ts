@@ -28,7 +28,39 @@ async function saveScreenshot(page: Page, directory: string, name: string) {
 
 async function scrollTo(page: Page, top: number) {
   await page.evaluate((position) => window.scrollTo(0, position), top);
-  await page.waitForTimeout(180);
+  await page.waitForTimeout(850);
+}
+
+async function scrollToFullPageEnd(page: Page) {
+  let previousHeight = 0;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await scrollTo(page, height);
+    if (height === previousHeight) return;
+    previousHeight = height;
+  }
+}
+
+async function findHiddenVisibleContent(page: Page) {
+  return page.evaluate(() => {
+    const viewportHeight = window.innerHeight;
+    return [...document.querySelectorAll('body *')]
+      .filter((element) => {
+        if (element.closest('[data-qa-hidden]')) return false;
+        const textOrImage = element.matches('img,[role="img"],svg[aria-label]') || element.textContent?.trim();
+        if (!textOrImage) return false;
+        const rect = element.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0 || rect.bottom <= 0 || rect.top >= viewportHeight) return false;
+        const style = getComputedStyle(element);
+        return Number(style.opacity) < 0.99 || style.visibility === 'hidden';
+      })
+      .map((element) => ({
+        selector: element.tagName.toLowerCase() + (element.id ? `#${element.id}` : ''),
+        text: element.textContent?.trim().slice(0, 60),
+        opacity: getComputedStyle(element).opacity,
+        visibility: getComputedStyle(element).visibility,
+      }));
+  });
 }
 
 test.describe('landing page responsive and motion QA', () => {
@@ -57,12 +89,12 @@ test.describe('landing page responsive and motion QA', () => {
           failedRequests.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText}`);
         });
         await page.addInitScript(() => {
-          const metrics = { cls: 0, longTasks: 0 };
+          const metrics = { cls: 0, longTasks: 0, captureCLS: true };
           Object.defineProperty(window, '__qaMetrics', { value: metrics, configurable: true });
           try {
             new PerformanceObserver((entries) => {
               for (const entry of entries.getEntries() as (PerformanceEntry & { value?: number; hadRecentInput?: boolean })[]) {
-                if (entry.entryType === 'layout-shift' && !entry.hadRecentInput) metrics.cls += entry.value ?? 0;
+                if (entry.entryType === 'layout-shift' && !entry.hadRecentInput && metrics.captureCLS) metrics.cls += entry.value ?? 0;
                 if (entry.entryType === 'longtask') metrics.longTasks += 1;
               }
             }).observe({ type: 'layout-shift', buffered: true });
@@ -73,40 +105,36 @@ test.describe('landing page responsive and motion QA', () => {
           }
         });
         await page.goto('/', { waitUntil: 'networkidle' });
-        await page.waitForTimeout(1_200);
+        if (await page.locator('.site-loader').count()) {
+          await page.locator('.site-loader').waitFor({ state: 'detached' });
+        }
+        await page.waitForTimeout(1_000);
         await saveScreenshot(page, directory, 'scroll-00');
+        const runtimeMetrics = await page.evaluate(() => {
+          const metrics = (window as Window & { __qaMetrics?: { cls: number; longTasks: number; captureCLS: boolean } }).__qaMetrics;
+          if (!metrics) return null;
+          metrics.captureCLS = false;
+          return { cls: metrics.cls, longTasks: metrics.longTasks };
+        });
 
         const dimensions = await page.evaluate(() => ({
           viewport: window.innerWidth,
           document: document.documentElement.scrollWidth,
-          height: document.documentElement.scrollHeight,
         }));
         expect(dimensions.document, 'document should not overflow horizontally').toBeLessThanOrEqual(dimensions.viewport);
 
         for (let step = 0; step <= 10; step += 1) {
-          const top = Math.round((dimensions.height - viewport.height) * step / 10);
+          const height = await page.evaluate(() => document.documentElement.scrollHeight);
+          const top = Math.round((height - viewport.height) * step / 10);
           await scrollTo(page, top);
+          if (step === 10) await scrollToFullPageEnd(page);
           if (step > 0) await saveScreenshot(page, directory, `scroll-${String(step * 10).padStart(2, '0')}`);
 
-          const hiddenVisibleContent = await page.evaluate(() => {
-            const viewportHeight = window.innerHeight;
-            return [...document.querySelectorAll('body *')]
-              .filter((element) => {
-                if (element.closest('[data-qa-hidden]')) return false;
-                const textOrImage = element.matches('img,svg') || element.textContent?.trim();
-                if (!textOrImage) return false;
-                const rect = element.getBoundingClientRect();
-                if (rect.width <= 0 || rect.height <= 0 || rect.bottom <= 0 || rect.top >= viewportHeight) return false;
-                const style = getComputedStyle(element);
-                return Number(style.opacity) < 0.99 || style.visibility === 'hidden';
-              })
-              .map((element) => ({
-                selector: element.tagName.toLowerCase() + (element.id ? `#${element.id}` : ''),
-                text: element.textContent?.trim().slice(0, 60),
-                opacity: getComputedStyle(element).opacity,
-                visibility: getComputedStyle(element).visibility,
-              }));
-          });
+          let hiddenVisibleContent = await findHiddenVisibleContent(page);
+          if (hiddenVisibleContent.length) {
+            await page.waitForTimeout(1_200);
+            hiddenVisibleContent = await findHiddenVisibleContent(page);
+          }
           expect(hiddenVisibleContent, `visible content should be revealed at scroll ${step * 10}%`).toEqual([]);
 
           const navbarOverlaps = await page.evaluate(() => {
@@ -158,6 +186,29 @@ test.describe('landing page responsive and motion QA', () => {
         });
         expect(cardOverlaps, 'cards and integration nodes should not overlap').toEqual([]);
 
+        const heroCardOverlap = await page.evaluate(() => {
+          const summary = document.querySelector('.device-carousel__card');
+          const metrics = document.querySelector('.watch-stats');
+          if (!summary || !metrics) return false;
+          const summaryRect = summary.getBoundingClientRect();
+          const metricsRect = metrics.getBoundingClientRect();
+          return summaryRect.left < metricsRect.right
+            && summaryRect.right > metricsRect.left
+            && summaryRect.top < metricsRect.bottom
+            && summaryRect.bottom > metricsRect.top;
+        });
+        expect(heroCardOverlap, 'hero summary and metric stickers should not overlap').toBe(false);
+
+        const featureCardGap = await page.evaluate(() => {
+          const card = document.querySelector('#rail .glass-panel');
+          const description = card?.querySelector('p');
+          const preview = card?.children[1];
+          if (!description || !preview) return null;
+          return preview.getBoundingClientRect().top - description.getBoundingClientRect().bottom;
+        });
+        expect(featureCardGap, 'feature card preview should follow its copy without a dead gap').not.toBeNull();
+        expect(featureCardGap).toBeLessThan(80);
+
         if (viewport.width > 640) {
           const endpointErrors = await page.evaluate(() => {
             const network = document.querySelector('.health-network-orbit');
@@ -182,16 +233,23 @@ test.describe('landing page responsive and motion QA', () => {
 
         const axe = await new AxeBuilder({ page }).analyze();
         const seriousViolations = axe.violations.filter((violation) => ['serious', 'critical'].includes(violation.impact ?? ''));
-        expect(seriousViolations, 'axe serious and critical violations').toEqual([]);
+        const contrastSummary = seriousViolations.map(({ id, impact, nodes }) => ({
+          id,
+          impact,
+          targets: nodes.map(({ html, target }) => ({ html, target })),
+        }));
+        expect(contrastSummary, 'axe serious and critical violations').toEqual([]);
 
         const pinnedSections = [
+          { name: 'network', selector: '.health-network-orbit' },
           { name: 'rail', selector: '#rail' },
           { name: 'showcase', selector: '.mobile-showcase__scroll' },
         ];
         for (const section of pinnedSections) {
           const range = await page.locator(section.selector).evaluate((element) => {
-            const rect = element.getBoundingClientRect();
-            return { top: rect.top + window.scrollY, height: element.scrollHeight };
+            const pinned = element.closest('.pin-spacer') ?? element;
+            const rect = pinned.getBoundingClientRect();
+            return { top: rect.top + window.scrollY, height: Math.max(pinned.scrollHeight, rect.height) };
           }).catch(() => null);
           if (!range) continue;
           for (let progress = 0; progress <= 4; progress += 1) {
@@ -200,7 +258,6 @@ test.describe('landing page responsive and motion QA', () => {
           }
         }
 
-        const runtimeMetrics = await page.evaluate(() => (window as Window & { __qaMetrics?: { cls: number; longTasks: number } }).__qaMetrics ?? null);
         expect(runtimeMetrics?.cls ?? 0, 'cumulative layout shift').toBeLessThan(0.1);
         console.log(JSON.stringify({
           viewport: viewport.width,

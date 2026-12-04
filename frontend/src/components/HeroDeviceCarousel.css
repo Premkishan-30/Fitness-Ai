@@ -77,7 +77,7 @@
   align-items: center;
   justify-items: center;
   gap: 4px;
-  will-change: opacity;
+  opacity: 1;
 }
 
 .device-carousel__card {

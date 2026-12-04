@@ -1,15 +1,29 @@
 import { useState, useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Activity, Menu, X, ArrowRight } from 'lucide-react';
 import { useSmoothScroll } from '../smoothScrollContext';
 
 export default function Navbar({ onOpenAuth }) {
   const { scrollTo } = useSmoothScroll();
+  const reducedMotion = useReducedMotion() ?? false;
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [hidden, setHidden] = useState(false);
   const previousScrollY = useRef(0);
+  const navbarRef = useRef(null);
+
+  useEffect(() => {
+    const navbar = navbarRef.current;
+    if (!navbar) return undefined;
+    const updateHeight = () => {
+      document.documentElement.style.setProperty('--mv-navbar-height', `${Math.ceil(navbar.getBoundingClientRect().height)}px`);
+    };
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(navbar);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let frame = 0;
@@ -82,10 +96,11 @@ export default function Navbar({ onOpenAuth }) {
 
   return (
     <motion.header
+      ref={navbarRef}
       className={`site-navbar surface-dark fixed z-50${scrolled ? ' is-scrolled' : ''}`}
       initial={false}
       animate={{ y: hidden ? '-125%' : '0%', opacity: hidden ? 0 : 1 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 28 }}
+      transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 300, damping: 28 }}
       inert={hidden}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -108,14 +123,14 @@ export default function Navbar({ onOpenAuth }) {
                   AI
                 </span>
               </span>
-              <span className="text-[10px] text-slate-500 tracking-wider font-medium mt-0.5 hidden sm:block">
+              <span className="site-navbar__tagline text-[10px] text-slate-500 tracking-wider font-medium mt-0.5 hidden sm:block">
                 Connected Health Intelligence
               </span>
             </div>
           </a>
 
           {/* Desktop Navigation Links */}
-          <nav className="site-navbar__links hidden md:flex items-center gap-1 lg:gap-1.5 px-3 py-1.5 rounded-full">
+          <nav className="site-navbar__links hidden lg:flex items-center gap-1 lg:gap-1.5 px-3 py-1.5 rounded-full">
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -130,7 +145,7 @@ export default function Navbar({ onOpenAuth }) {
           </nav>
 
           {/* Right Action CTAs */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <button
               onClick={() => onOpenAuth('signin')}
               type="button"
@@ -151,12 +166,12 @@ export default function Navbar({ onOpenAuth }) {
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex sm:hidden items-center gap-2">
+          <div className="flex lg:hidden items-center gap-2">
             <button
               onClick={() => onOpenAuth('signup')}
               type="button"
               data-cursor-label="start"
-              className="px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-dark text-xs font-semibold shadow-sm"
+              className="site-navbar__mobile-cta px-3 py-1.5 rounded-xl bg-accent hover:bg-accent-hover text-dark text-xs font-semibold shadow-sm"
             >
               Get Started
             </button>
@@ -177,7 +192,7 @@ export default function Navbar({ onOpenAuth }) {
         <AnimatePresence initial={false}>
         {mobileMenuOpen && (
           <motion.div
-            className="site-navbar__mobile sm:hidden mt-3 p-4 rounded-2xl shadow-xl space-y-4"
+            className="site-navbar__mobile lg:hidden mt-3 p-4 rounded-2xl shadow-xl space-y-4"
             initial={{ opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
@@ -212,7 +227,7 @@ export default function Navbar({ onOpenAuth }) {
                   setMobileMenuOpen(false);
                   onOpenAuth('signup');
                 }}
-                className="w-full py-2.5 text-sm font-semibold text-dark bg-accent hover:bg-accent-hover rounded-xl shadow-sm flex items-center justify-center gap-2"
+                className="site-navbar__mobile-cta w-full py-2.5 text-sm font-semibold text-dark bg-accent hover:bg-accent-hover rounded-xl shadow-sm flex items-center justify-center gap-2"
               >
                 Get Started
                 <ArrowRight className="w-4 h-4" />
