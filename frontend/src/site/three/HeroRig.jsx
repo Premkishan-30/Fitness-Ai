@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/immutability -- three.js objects are animated in place */
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
@@ -26,12 +25,37 @@ const SIGNALS = [
 export default function HeroRig({ layout, progress, reduced }) {
   const { labels, small, hero, side } = layout;
   const carrier = useRef(null);
-  const shownStep = useRef({ step: -1, p: 0 });
-  const canvas = useThree((s) => s.gl.domElement);
+  const face = useRef(null);
+  const gl = useThree((s) => s.gl);
+  const canvas = gl.domElement;
   const holder = useMemo(() => ({ current: canvas.parentNode }), [canvas]);
-  const screen = useMemo(() => screenTexture(780, 1640, (g) => todayScreen(g, 0)), []);
-  useEffect(() => () => screen.dispose(), [screen]);
-
+  // Today first, then one screen per signal. Each is drawn and uploaded once, so
+  // scrolling only swaps textures.
+  const screens = useMemo(() => {
+    const draws = [(g) => todayScreen(g), ...STEPS.map((item) => (g) => signalScreen(g, item))];
+    return draws.map((draw) => Object.assign(screenTexture(780, 1640, draw), { userData: { draw } }));
+  }, []);
+  useEffect(() => {
+    const upload = () => screens.forEach((texture) => gl.initTexture(texture));
+    // Without the loading screen the fonts may still be on their way: draw again once they land.
+    const fonts = ['750 60px "Bricolage Grotesque"', '500 30px "Instrument Sans"'];
+    let live = true;
+    if (!fonts.every((font) => document.fonts.check(font))) {
+      Promise.all(fonts.map((font) => document.fonts.load(font))).then(() => {
+        if (!live) return;
+        screens.forEach((texture) => {
+          texture.userData.draw(texture.image.getContext('2d'));
+          texture.needsUpdate = true;
+        });
+        upload();
+      });
+    }
+    upload();
+    return () => {
+      live = false;
+      screens.forEach((texture) => texture.dispose());
+    };
+  }, [screens, gl]);
   const root = useRef(null);
   const phone = useRef(null);
   const watch = useRef(null);
@@ -41,7 +65,6 @@ export default function HeroRig({ layout, progress, reduced }) {
   const beads = useRef([]);
   const tags = useRef([]);
   const age = useRef(0);
-  const filled = useRef(0);
 
   const curves = useMemo(() => SIGNALS.map(([, , from, to]) => {
     const a = new Vector3(...from);
@@ -105,33 +128,13 @@ export default function HeroRig({ layout, progress, reduced }) {
       if (tag) tag.style.opacity = draw > 0.6 && shown > 0.75 ? '1' : '0';
     });
 
-    // The screen fills in once the phone has arrived, then follows the signals.
-    const context = screen.image.getContext('2d');
-    if (move < 0.5) {
-      const fill = Math.round(smoothstep(at(1.1, 2), 0, 1) * 60) / 60;
-      if (fill !== filled.current || shownStep.current.step !== -1) {
-        filled.current = fill;
-        shownStep.current = { step: -1, p: 0 };
-        todayScreen(context, fill);
-        screen.needsUpdate = true;
-      }
-    } else {
-      const current = shownStep.current;
-      if (current.step !== step) Object.assign(current, { step, p: reduced ? 1 : 0, drawn: -1 });
-      current.p = Math.min(1, current.p + delta * 1.4);
-      const fill = Math.round(current.p * 40) / 40;
-      if (fill !== current.drawn) {
-        current.drawn = fill;
-        signalScreen(context, STEPS[step], fill);
-        screen.needsUpdate = true;
-      }
-    }
+    face.current.map = screens[move < 0.5 ? 0 : step + 1];
   });
 
   return (
     <>
     <group ref={carrier}>
-      <group ref={phone}><Phone screen={screen} /></group>
+      <group ref={phone}><Phone screen={screens[0]} screenRef={face} /></group>
     </group>
     <group ref={root} position={hero.position}>
       <group ref={watch}><Watch /></group>
@@ -144,13 +147,13 @@ export default function HeroRig({ layout, progress, reduced }) {
           </mesh>
           {[0, 1, 2].map((k) => (
             <mesh key={k} ref={(node) => { beads.current[i * 3 + k] = node; }}>
-              <sphereGeometry args={[0.022, 12, 12]} />
+              <sphereGeometry args={[0.022, 8, 8]} />
               <meshBasicMaterial color="#ffffff" />
             </mesh>
           ))}
           <group position={from} ref={(node) => { orbs.current[i] = node; }}>
             <mesh>
-              <sphereGeometry args={[0.11, 40, 40]} />
+              <sphereGeometry args={[0.11, 24, 24]} />
               <meshPhysicalMaterial color={color} metalness={0.35} roughness={0.12} clearcoat={1} emissive={color} emissiveIntensity={0.3} />
             </mesh>
             {labels && (

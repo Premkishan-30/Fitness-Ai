@@ -20,8 +20,8 @@ function rounded(width, height, radius) {
   return s;
 }
 
-/** `screen` is a 780×1640 canvas texture. */
-export function Phone({ screen }) {
+/** `screen` is a canvas texture; `screenRef` lets a scene swap it without a re-render. */
+export function Phone({ screen, screenRef }) {
   const body = useMemo(() => rounded(1.62, 3.34, 0.24), []);
   const face = useMemo(() => rounded(1.59, 3.31, 0.23), []);
   return (
@@ -36,7 +36,7 @@ export function Phone({ screen }) {
       </mesh>
       <mesh position={[0, 0, 0.078]}>
         <planeGeometry args={[1.52, 3.196]} />
-        <meshBasicMaterial map={screen} transparent toneMapped={false} />
+        <meshBasicMaterial ref={screenRef} map={screen} transparent toneMapped={false} />
       </mesh>
     </group>
   );

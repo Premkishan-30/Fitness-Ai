@@ -43,8 +43,8 @@ export function Fallback({ label }) {
 }
 
 /**
- * A canvas that only exists near the viewport (so the page never holds more than
- * two WebGL contexts) and only renders while it is actually visible.
+ * A canvas that is created when first approached and only renders while it is
+ * actually visible.
  */
 export default function Stage({ children, label, className = '', camera, still = false }) {
   const host = useRef(null);
@@ -53,7 +53,7 @@ export default function Stage({ children, label, className = '', camera, still =
 
   useEffect(() => {
     const element = host.current;
-    const nearObserver = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), { rootMargin: '60% 0px' });
+    const nearObserver = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setNear(true); }, { rootMargin: '60% 0px' });
     const visibleObserver = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     nearObserver.observe(element);
     visibleObserver.observe(element);

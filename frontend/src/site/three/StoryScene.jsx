@@ -99,6 +99,7 @@ export default function StoryScene({ progress, reduced }) {
   const layout = useLayout();
   const twinGroup = useRef(null);
   const twinSpin = useRef(null);
+  const warm = useRef(3);
   const levels = useRef([0, 0, 0, 0]);
   const twinState = useRef({ presence: 0, signals: [0, 0, 0, 0] });
 
@@ -112,7 +113,9 @@ export default function StoryScene({ progress, reduced }) {
     twinState.current.presence = presence;
     twinState.current.signals = signals;
 
-    twinGroup.current.visible = presence > 0.01;
+    // Drawn (fully transparent) for the first frames so its shaders are ready before it is needed.
+    twinGroup.current.visible = presence > 0.01 || warm.current > 0;
+    warm.current -= 1;
     twinSpin.current.rotation.y += ((reduced ? 0 : Math.sin(clock.elapsedTime * 0.25) * 0.22 + pointer.x * 0.2) - twinSpin.current.rotation.y) * ease;
   });
 

@@ -4,15 +4,21 @@ import { CanvasTexture, SRGBColorSpace } from 'three';
 const BODY = '"Instrument Sans", sans-serif';
 const HEAD = '"Bricolage Grotesque", sans-serif';
 
+/**
+ * Screens are drawn in a 780-wide layout but stored smaller: every redraw is
+ * sent to the graphics chip again, which is what stalls older machines.
+ */
 export function screenTexture(width, height, draw) {
+  const scale = width > 400 ? 0.6 : 1;
   const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  canvas.width = width * scale;
+  canvas.height = height * scale;
   const context = canvas.getContext('2d');
+  context.scale(scale, scale);
   draw?.(context);
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 8;
+  texture.anisotropy = 4;
   return texture;
 }
 
@@ -61,7 +67,7 @@ function ring(g, cx, cy, radius, value, color) {
   g.stroke();
 }
 
-/** The app's Today screen. `p` runs 0..1 as the numbers fill in. */
+/** The app's Today screen. */
 export function todayScreen(g, p = 1) {
   chrome(g);
   const count = (to) => Math.round(to * p).toLocaleString('en-US');

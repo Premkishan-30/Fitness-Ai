@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
+import { Environment, Lightformer, Preload } from '@react-three/drei';
 
 /** The WebGL half of Stage, split out so three.js loads after the page copy. */
 export default function CanvasView({ children, camera, frameloop }) {
   return (
     <Canvas
       aria-hidden="true"
-      dpr={[1, Math.min(window.devicePixelRatio, window.innerWidth < 800 ? 1.5 : 1.75)]}
+      dpr={[1, Math.min(window.devicePixelRatio, window.innerWidth < 800 ? 1.25 : 1.5)]}
       camera={camera || { position: [0, 0, 8], fov: 30 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       eventSource={document.getElementById('root')}
@@ -23,7 +23,11 @@ export default function CanvasView({ children, camera, frameloop }) {
         <Lightformer intensity={1.5} position={[5, -1, 1]} scale={[2, 4, 1]} color="#7fe3ff" />
         <Lightformer intensity={0.6} position={[0, -4, -3]} scale={[8, 3, 1]} color="#14248a" />
       </Environment>
-      <Suspense fallback={null}>{children}</Suspense>
+      <Suspense fallback={null}>
+        {children}
+        {/* Compiles shaders up front, so nothing stalls when it first appears. */}
+        <Preload all />
+      </Suspense>
     </Canvas>
   );
 }

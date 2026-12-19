@@ -123,7 +123,7 @@ export default function ConnectScene({ device, phase, reduced }) {
     const key = `${device}:${phase}`;
     if (synced.current.key !== key) synced.current = { key, time: 0 };
     synced.current.time += Math.min(delta, 0.05);
-    const p = phase === 'done' ? 1 : phase === 'sync' ? Math.round(clamp(synced.current.time / SYNC_SECONDS, 0, 1) * 50) / 50 : 0;
+    const p = phase === 'done' ? 1 : phase === 'sync' ? Math.round(clamp(synced.current.time / SYNC_SECONDS, 0, 1) * 8) / 8 : 0;
     if (drawn.current !== `${key}:${p}`) {
       drawn.current = `${key}:${p}`;
       syncScreen(screen.image.getContext('2d'), { title, rows, p, phase });

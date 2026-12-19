@@ -82,7 +82,6 @@ export default function Site({ onNavigate }) {
       {loading && !reduced && <Loader onDone={lift} />}
       <a className="fx-skip" href="#content">Skip to content</a>
       <div className="fx-progress" ref={progress} aria-hidden="true" />
-      <div className="fx-grain" aria-hidden="true" />
       <header className={`fx-nav ${open ? 'is-open' : ''}`}>
         <div className="fx-pillbar">
           {brand}
