@@ -1,7 +1,13 @@
-import paletteData from '../../../design/palette.json';
 import { Button, Card, Pill, ProgressBar } from './ui';
 
-const palette = paletteData.colors;
+const palette = [
+  { name: 'navy', role: 'Primary brand', hex: '#14248A' },
+  { name: 'deep-navy', role: 'Primary text', hex: '#0C1757' },
+  { name: 'sky', role: 'Accent', hex: '#1B98E0' },
+  { name: 'light', role: 'Light surface', hex: '#E8F1F2' },
+  { name: 'white', role: 'White surface', hex: '#FFFFFF' },
+  { name: 'navy-hover', role: 'Interactive hover', hex: '#0F1C6E' },
+];
 const colors = Object.fromEntries(palette.map((color) => [color.name, color.hex]));
 const contrastPairs = [
   { label: 'Deep navy on white', foreground: colors['deep-navy'], background: colors.white, foregroundToken: 'deep-navy', backgroundToken: 'white' },
