@@ -1,4 +1,4 @@
-import { useRef, useEffect } from 'react';
+﻿import { useRef, useEffect } from 'react';
 import { 
   Link2, 
   BrainCircuit, 
@@ -45,41 +45,41 @@ export default function HowItWorks({ onOpenAuth }) {
   const steps = [
     {
       step: '01',
-      title: 'Connect or enter your health information',
-      subtitle: 'Zero friction ingestion in under 60 seconds.',
-      desc: 'Seamlessly link your existing wearables (Apple Watch, Oura, Whoop, Garmin) with 1-tap OAuth. Upload historic lab test PDFs for automatic OCR extraction of metabolic and cardiovascular biomarkers.',
+      title: 'Browse the sample views',
+      subtitle: 'Explore the connected health preview.',
+      desc: 'Browse sample device and health data views. This preview does not link wearable accounts, import lab files, or access personal health data.',
       icon: Link2,
-      badge: 'INPUT & SYNC',
+      badge: 'SAMPLE INPUTS',
       bullets: [
-        'Instant bidirectional API sync with 40+ hardware platforms',
-        'Automatic clinical lab PDF parsing (ApoB, hs-CRP, HbA1c)',
-        'Zero manual logging or tedious food diaries required',
+        'See how common health signals can be organized',
+        'Review illustrative values and sample records',
+        'No live device or lab connection in this demo',
       ],
     },
     {
       step: '02',
-      title: 'Understand your patterns',
-      subtitle: 'Multi-modal neural correlation across every system.',
-      desc: 'Our proprietary physiological engine establishes your personal biological baseline, continuously cross-referencing your sleep stages, cardiovascular strain, glucose response, and recovery indices.',
+      title: 'Compare example metrics',
+      subtitle: 'Explore sample health patterns.',
+      desc: 'The dashboard preview places example sleep, activity, recovery, and nutrition information in one view. Its sample values do not describe your personal baseline or establish a medical finding.',
       icon: BrainCircuit,
-      badge: 'CROSS-DOMAIN AI',
+      badge: 'PRODUCT PREVIEW',
       bullets: [
-        'Maps hidden links between evening fuel and deep sleep duration',
-        'Calculates real autonomic nervous system (ANS) reserve',
-        'Projects phenotypic biological age vs chronological baseline',
+        'Compare example metrics across a sample week',
+        'See how context can sit beside individual values',
+        'Use the preview to understand the product layout',
       ],
     },
     {
       step: '03',
-      title: 'Make informed daily fitness decisions',
-      subtitle: 'Actionable, physician-grade daily protocols.',
-      desc: 'Wake up to a tailored, dynamic gameplan: optimal training intensity, target cardio strain, precise recovery interventions, and chronobiology-aligned nutrition windows that dynamically adapt.',
+      title: 'Explore a coaching example',
+      subtitle: 'See a scripted coaching example.',
+      desc: 'The coach preview demonstrates a sample wellness conversation. Responses are scripted for this demo and are not personalized recommendations or medical advice.',
       icon: Sparkles,
-      badge: 'DAILY EXECUTION',
+      badge: 'SCRIPTED CHAT',
       bullets: [
-        'Daily strain budget dynamically scaled to nocturnal recovery',
-        'Real-time workout intensity recommendations (RPE guidance)',
-        'Compounding long-term improvements in longevity and healthspan',
+        'Review sample prompts about rest and activity',
+        'Explore how a conversational interface is presented',
+        'No live coaching or health analysis is performed',
       ],
     },
   ];
@@ -88,7 +88,7 @@ export default function HowItWorks({ onOpenAuth }) {
     <section
       id="how-it-works"
       ref={sectionRef}
-      className="py-20 md:py-32 relative overflow-hidden bg-light-bg border-t border-slate-200"
+      className="how-it-works-section relative overflow-hidden bg-light-bg border-t border-slate-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
@@ -98,12 +98,11 @@ export default function HowItWorks({ onOpenAuth }) {
             <span>HOW IT WORKS</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-            From raw biometrics to{' '}
-            <span className="text-blue-600">confident daily decisions</span>
+            From everyday signals to{' '}
+            <span className="text-blue-600">a clearer view</span>
           </h2>
           <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed font-normal">
-            Three simple steps to transition from guessing your daily health to operating
-            with complete biological clarity.
+            Browse sample views, compare example values, and explore a scripted coaching conversation.
           </p>
         </div>
 
@@ -166,7 +165,7 @@ export default function HowItWorks({ onOpenAuth }) {
             type="button"
             className="px-8 py-3.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-500/20 hover:shadow-lg transition-all inline-flex items-center gap-2 group"
           >
-            <span>Start Step 01 — Connect Your Devices</span>
+            <span>Explore the FitnessAI preview</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </button>
         </div>

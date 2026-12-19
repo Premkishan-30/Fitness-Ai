@@ -20,37 +20,37 @@ export default function AiCoach({ onOpenAuth }) {
   const [messages, setMessages] = useState([
     {
       sender: 'user',
-      text: 'My recovery is 94% today, but I only slept 6.5 hours. Can I still do heavy deadlifts?',
+      text: 'What does this sample daily overview show?',
       time: '08:14 AM',
     },
     {
       sender: 'ai',
-      text: 'Good morning Alex. Your 94% readiness is driven by strong autonomic tone—your HRV reached 88ms (+12ms above baseline) and resting heart rate dropped to 48 bpm, indicating minimal systemic stress. However, restricted sleep volume limits total central nervous system stamina across high-rep sets.\n\nRecommendation: Proceed with your barbell deadlifts, but cap your top sets at RPE 8.0 (approx. 85% 1RM), eliminate sets taken to muscular failure, and hydrate with 500ml water + 300mg sodium prior to warmups.',
+      text: 'This scripted preview places example sleep, recovery, and movement values in one conversation. The numbers are illustrative and are not connected to a person or used to recommend a workout.',
       time: '08:14 AM',
-      highlight: 'CNS Capacity: High • Stamina Window: 45 min max',
+      highlight: 'Sample conversation · no personal data connected',
     },
   ]);
 
   const presetQuestions = [
     {
-      q: 'Why did my recovery drop after Friday’s dinner?',
-      a: 'Your continuous glucose monitor logged a late spike to 142 mg/dL at 9:45 PM from high-glycemic carbohydrates. This elevated your nocturnal resting heart rate by 6 bpm and delayed melatonin onset, compressing your deep sleep from your normal 1h 50m down to 42 minutes.',
-      highlight: 'Root Cause: Nocturnal Glycemic Excursion & Thermal Delay',
+      q: 'How do these sample values fit together?',
+      a: 'This preview puts example sleep, recovery, and movement values side by side. It does not establish a relationship between them or describe a real person.',
+      highlight: 'Illustrative values · no analysis performed',
     },
     {
-      q: 'Should I do Zone 2 cardio or lift heavy today?',
-      a: 'With today’s 88ms HRV and low baseline cortisol, your autonomic nervous system is fully primed for high-threshold recruitment. Lift first today for progressive overload, and preserve Zone 2 steady-state cardio for tomorrow to assist with metabolic clearing.',
-      highlight: 'Optimal Choice: Progressive Resistance Training First',
+      q: 'Can I compare sleep over time?',
+      a: 'The interface can display example values across days. This demo has no connected sleep history, so the chart is only a sample of how a comparison could look.',
+      highlight: 'Sample chart · no sleep history connected',
     },
     {
-      q: 'How does my 74 mg/dL ApoB impact longevity?',
-      a: 'An ApoB of 74 mg/dL places your atherogenic lipoprotein particle count in the optimal 20th percentile. When paired with your ultra-low hs-CRP of 0.38 mg/L, your arterial inflammation index is exceptionally low, corresponding to a biological cardiovascular age 5.4 years younger than your chronological age.',
-      highlight: 'Biomarker Status: 20th Percentile Optimal Atherogenic Protection',
+      q: 'Where do these numbers come from?',
+      a: 'They are illustrative sample values included to show the product layout. No wearable, lab report, or health account is connected to this preview.',
+      highlight: 'Sample data only · no source connected',
     },
     {
-      q: 'Adjust my training for a high-stress workday',
-      a: 'I detected an elevated daytime sympathetic tone (+18% above median). I have automatically down-regulated today’s target strain from 16.0 to 11.5. Swapped heavy sprints for a 40-minute restorative outdoor walk and 15 minutes of box breathing.',
-      highlight: 'Protocol Adjusted: Strain Target Reduced to 11.5',
+      q: 'Will this preview recommend what I should do?',
+      a: 'No. This is a scripted interface preview. It does not analyze personal information or provide personalized fitness, health, or medical advice.',
+      highlight: 'Scripted demo · no recommendations generated',
     },
   ];
 
@@ -143,7 +143,7 @@ export default function AiCoach({ onOpenAuth }) {
     <section
       id="coach"
       ref={sectionRef}
-      className="py-20 md:py-32 relative overflow-hidden bg-slate-50/70 border-t border-slate-200"
+      className="coach-section relative overflow-hidden bg-slate-50/70 border-t border-slate-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -151,26 +151,26 @@ export default function AiCoach({ onOpenAuth }) {
           <div className="lg:col-span-5 space-y-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider">
               <Bot className="w-3.5 h-3.5" />
-              <span>24/7 BIOMETRIC REASONING</span>
+              <span>COACH PREVIEW</span>
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              An AI coach that understands{' '}
-              <span className="text-blue-600">your unique physiology</span>
+              A coaching conversation,{' '}
+              <span className="text-blue-600">shown as a preview</span>
             </h2>
 
             <p className="text-base text-slate-600 leading-relaxed font-normal">
-              Generic workout apps give you pre-recorded templates. Fitness AI reasons
-              across your sleep debt, autonomic readiness, CGM glucose spikes, and clinical
-              blood labs to deliver physician-grade, context-aware training guidance.
+              Explore a scripted coaching conversation that shows how a product could
+              bring daily routines into one place. The responses are examples, not
+              personalized recommendations or medical guidance.
             </p>
 
             <div className="space-y-3 pt-2">
               {[
-                'Translates autonomic HRV shifts into exact daily load targets',
-                'Detects nutritional sleep disruptions before you wake up tired',
-                'Synthesizes annual blood panels into actionable daily habits',
-                'Adapts instantly when travel, stress, or illness impacts recovery',
+                'Example values sit together in one sample conversation',
+                'Scripted prompts let you explore the interface',
+                'No device, health account, or lab report is connected',
+                'Responses are examples, not personal or medical recommendations',
               ].map((point, idx) => (
                 <div key={idx} className="flex items-start gap-3 text-sm text-slate-700">
                   <div className="w-5 h-5 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center shrink-0 mt-0.5 text-blue-600">
@@ -186,7 +186,7 @@ export default function AiCoach({ onOpenAuth }) {
                 onClick={() => onOpenAuth('signup')}
                 className="px-6 py-3.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-all shadow-sm hover:shadow-md flex items-center gap-2"
               >
-                <span>Talk to the Fitness AI Engine</span>
+                <span>Explore the FitnessAI preview</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
@@ -206,19 +206,19 @@ export default function AiCoach({ onOpenAuth }) {
                   </div>
                   <div>
                     <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      Fitness Intelligence Agent
-                      <span className="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded font-mono font-bold">
-                        v3.4
+                      FitnessAI Coach Preview
+                      <span className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded font-mono font-bold">
+                        PREVIEW
                       </span>
                     </h4>
-                    <p className="text-[11px] text-slate-500">
-                      Context: Today's 94% Recovery • 88ms HRV • 2,420 kcal Budget
+                    <p className="text-xs text-slate-500">
+                      Example conversation: scripted demo, not personalized advice · Wellness information only; not medical advice.
                     </p>
                   </div>
                 </div>
 
-                <span className="text-[10px] font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
-                  ACTIVE AGENT
+                <span className="text-xs font-mono text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                  DEMO
                 </span>
               </div>
 
@@ -226,6 +226,8 @@ export default function AiCoach({ onOpenAuth }) {
               <div
                 ref={chatContainerRef}
                 className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-white"
+                tabIndex={0}
+                aria-label="Sample coaching conversation"
               >
                 {messages.map((msg, i) => (
                   <div
@@ -236,7 +238,7 @@ export default function AiCoach({ onOpenAuth }) {
                   >
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-[10px] text-slate-400 font-medium">
-                        {msg.sender === 'user' ? 'You' : 'Fitness AI'}
+                        {msg.sender === 'user' ? 'You' : 'FitnessAI'}
                       </span>
                       <span className="text-[10px] text-slate-400">{msg.time}</span>
                     </div>
@@ -262,7 +264,7 @@ export default function AiCoach({ onOpenAuth }) {
 
                 {isTyping && (
                   <div className="flex flex-col items-start animate-pulse">
-                    <div className="text-[10px] text-slate-400 mb-1">Fitness AI is reasoning...</div>
+                    <div className="text-xs text-slate-400 mb-1">FitnessAI is reasoning...</div>
                     <div className="p-3 rounded-2xl rounded-tl-sm bg-blue-50 border border-blue-200 flex items-center gap-1.5">
                       <div className="w-2 h-2 rounded-full bg-blue-600 animate-bounce" />
                       <div className="w-2 h-2 rounded-full bg-blue-600 animate-bounce [animation-delay:0.2s]" />

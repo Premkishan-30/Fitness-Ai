@@ -6,17 +6,17 @@
 
 .mobile-showcase__scroll {
   position: relative;
-  height: 600svh;
+  height: 150svh;
 }
 
 .mobile-showcase__pin {
   position: sticky;
-  top: 0;
+  top: calc(var(--mv-navbar-height, 76px) + 12px);
   display: flex;
-  height: 100svh;
+  height: calc(100svh - var(--mv-navbar-height, 76px) - 12px);
   min-height: 0;
   flex-direction: column;
-  padding: 24px clamp(24px, 6vw, 92px) 20px;
+  padding: 16px clamp(24px, 6vw, 92px) 16px;
   overflow: hidden;
   border-block: 1px solid var(--brand-card-border);
   background:
@@ -32,7 +32,7 @@
   align-items: center;
   justify-content: space-between;
   color: var(--brand-muted);
-  font: 700 10px/1 var(--font-mono);
+  font: 700 12px/1 var(--font-mono);
   letter-spacing: 0.11em;
 }
 
@@ -106,9 +106,9 @@
 
 .mobile-showcase__copy-title {
   margin: 18px 0 0;
-  font-size: clamp(2.4rem, 4vw, 4.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
+  font-size: clamp(2.2rem, 3.8vw, 4.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
 }
 
 .mobile-showcase__copy-title > span {
@@ -210,7 +210,7 @@
   z-index: 1;
   width: 330px;
   max-width: 100%;
-  height: min(78svh, 690px);
+  height: min(72svh, 620px);
   min-height: 0;
   box-shadow: none;
 }
@@ -227,6 +227,9 @@
   position: absolute;
   inset: 0;
   height: auto;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink);
   will-change: transform, opacity;
 }
 
@@ -248,23 +251,24 @@
 }
 
 .mobile-showcase__side-card > span {
-  color: var(--brand-primary);
-  font: 700 9px/1 var(--font-mono);
+  color: var(--btn);
+  font: 700 12px/1 var(--font-mono);
   letter-spacing: 0.12em;
 }
 
 .mobile-showcase__side-card strong {
   display: block;
-  margin-top: 12px;
-  font-size: 20px;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  margin-top: 10px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 
 .mobile-showcase__side-card p {
-  margin: 10px 0 0;
-  color: var(--brand-muted);
-  font-size: 11px;
+  margin: 8px 0 0;
+  color: var(--ink);
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -316,79 +320,115 @@
   font-size: 9px;
 }
 
-@media (max-width: 899px) {
+@media (max-width: 1023px), (pointer: coarse) {
   .mobile-showcase__scroll {
-    height: 450svh;
+    height: auto;
   }
 
   .mobile-showcase__pin {
-    position: sticky;
-    top: 0;
-    height: 100svh;
+    position: relative;
+    top: auto;
+    height: auto;
     min-height: 0;
-    padding: 12px 16px;
-    overflow: hidden;
+    padding: 20px 16px 28px;
+    overflow: visible;
   }
 
   .mobile-showcase__layout {
-    display: grid;
+    display: flex;
     height: auto;
-    flex: 1;
-    flex-direction: initial;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(0, 0.42fr);
-    grid-template-areas:
-      "phone"
-      "copy"
-      "side";
-    gap: 4px;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
     width: min(100%, 620px);
   }
 
   .mobile-showcase__phone-wrap {
-    grid-area: phone;
-    height: 100%;
+    height: auto;
     min-height: 0;
   }
 
   .mobile-showcase__pin .mobile-phone {
-    width: 220px;
-    max-width: 56vw;
-    height: min(50svh, 430px);
+    width: min(58vw, 238px);
+    height: 420px;
+  }
+
+  .mobile-showcase__copy {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .mobile-showcase__side {
+    display: grid;
+    width: 100%;
+    max-width: 560px;
+    gap: 14px;
+  }
+
+  .mobile-showcase__side-card {
+    max-width: none;
+  }
+
+  .mobile-showcase__steps {
+    max-width: none;
+    justify-content: center;
+  }
+
+  .mobile-showcase__steps button {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .mobile-showcase__footer {
+    position: static;
+    margin-top: 16px;
+  }
+
+  .mobile-showcase__footer span:last-child {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .mobile-showcase__intro {
+    display: none;
+  }
+
+  .mobile-showcase__pin {
+    padding: 14px 12px 18px;
+  }
+
+  .mobile-showcase__layout {
+    min-height: calc(100svh - 170px);
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .mobile-showcase__copy {
+    display: none;
+  }
+
+  .mobile-showcase__pin .mobile-phone {
+    width: min(52vw, 220px);
+    height: 400px;
   }
 
   .mobile-showcase__pin .mobile-phone__screen-ui {
-    gap: 5px;
-    padding: 32px 11px 12px;
-  }
-
-  .mobile-showcase__pin .mobile-phone__brand {
-    font-size: 9px;
+    gap: 4px;
   }
 
   .mobile-showcase__pin .mobile-phone__welcome strong {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .mobile-showcase__pin .mobile-phone__hero-card {
-    grid-template-columns: 32px 1fr;
-    gap: 2px 8px;
-    padding: 10px;
-    border-radius: 14px;
+    grid-template-columns: 34px 1fr;
   }
 
   .mobile-showcase__pin .mobile-phone__hero-icon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .mobile-showcase__pin .mobile-phone__hero-card strong {
-    font-size: 20px;
-  }
-
-  .mobile-showcase__pin .mobile-phone__insight-card {
-    padding: 9px;
-    border-radius: 13px;
+    width: 34px;
+    height: 34px;
   }
 
   .mobile-showcase__pin .mobile-phone__insight-card strong {
@@ -396,114 +436,13 @@
   }
 
   .mobile-showcase__pin .mobile-phone__insight-card p {
-    margin: 4px 0 6px;
-    font-size: 9px;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
-  .mobile-showcase__pin .mobile-phone__chart,
-  .mobile-showcase__pin .mobile-phone__bars {
-    height: 38px;
-  }
-
-  .mobile-showcase__pin .mobile-phone__tiles {
-    display: none;
-  }
-
-  .mobile-showcase__pin .mobile-phone__nav {
-    padding-top: 8px;
-  }
-
-  .mobile-showcase__phone-shadow {
-    right: 25%;
-    bottom: 3%;
-    left: 25%;
-    height: 16px;
-  }
-
-  .mobile-showcase__copy {
-    grid-area: copy;
-    width: 100%;
-    max-width: 620px;
-  }
-
-  .mobile-showcase__copy h3.mobile-showcase__copy-title {
-    margin-top: 8px;
-    font-size: clamp(1.45rem, 6.4vw, 2.2rem);
-  }
-
-  .mobile-showcase__copy-scene > p {
-    margin-top: 7px;
-    font-size: 11px;
-    line-height: 1.35;
-  }
-
-  .mobile-showcase__benefits {
-    gap: 4px;
-    margin-top: 8px;
-    font-size: 10px;
-  }
-
-  .mobile-showcase__usecase {
-    margin-top: 8px;
-    padding: 8px 10px;
-  }
-
-  .mobile-showcase__usecase p {
-    margin-top: 4px;
-    font-size: 10px;
-    line-height: 1.35;
-  }
-
-  .mobile-showcase__copy-scene > button {
-    min-height: 34px;
-    margin-top: 8px;
-    padding: 8px 11px;
-    font-size: 10px;
-  }
-
-  .mobile-showcase__side {
-    display: grid;
-    grid-area: side;
-    gap: 6px;
-    align-content: center;
-  }
-
-  .mobile-showcase__side-card {
-    max-width: none;
-    padding: 8px 10px;
-    border-radius: 12px;
-  }
-
-  .mobile-showcase__side-card strong {
-    margin-top: 5px;
-    font-size: 14px;
-  }
-
-  .mobile-showcase__side-card p {
-    margin-top: 4px;
-    font-size: 10px;
-    line-height: 1.35;
-  }
-
-  .mobile-showcase__steps {
-    max-width: none;
-    gap: 5px;
-  }
-
-  .mobile-showcase__steps button {
-    min-width: 34px;
-    padding: 7px 8px 9px;
-  }
-
-  .mobile-showcase__footer {
-    position: absolute;
-    right: 16px;
-    bottom: 8px;
-    left: 16px;
-    margin: 0;
-  }
-
-  .mobile-showcase__footer span:last-child {
+  .mobile-showcase__pin .mobile-phone__tiles span {
     display: none;
   }
 }

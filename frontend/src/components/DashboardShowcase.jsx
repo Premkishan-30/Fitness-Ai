@@ -35,26 +35,26 @@ export default function DashboardShowcase({ onOpenAuth }) {
   const habits = [
     {
       time: '07:15 AM',
-      title: 'Natural Light & Hydration',
-      detail: '500ml water + electrolytes within 20m of waking',
+      title: 'Morning routine',
+      detail: 'Example note about light exposure and water',
       status: 'completed',
     },
     {
       time: '11:00 AM',
-      title: 'Peak CNS Strength Session',
-      detail: 'Optimal autonomic window for heavy compound lifts',
+      title: 'Movement session',
+      detail: 'Example activity entry for the day',
       status: 'current',
     },
     {
       time: '03:30 PM',
-      title: 'Zone 2 Aerobic Base Flush',
-      detail: '35m steady cadence ride under 134 bpm',
+      title: 'Steady movement',
+      detail: 'Example note for a low intensity session',
       status: 'upcoming',
     },
     {
       time: '09:45 PM',
-      title: 'Circadian Dimming & Wind-down',
-      detail: 'Blue-light block + 200mg Magnesium Glycinate',
+      title: 'Evening routine',
+      detail: 'Example note about a regular wind-down',
       status: 'upcoming',
     },
   ];
@@ -97,7 +97,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
     <section
       id="dashboard"
       ref={sectionRef}
-      className="py-20 md:py-32 relative overflow-hidden bg-light-bg border-b border-slate-200"
+      className="dashboard-showcase-section relative overflow-hidden bg-light-bg border-b border-slate-200"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         {/* Section Header */}
@@ -107,12 +107,12 @@ export default function DashboardShowcase({ onOpenAuth }) {
             <span>PRODUCT DASHBOARD SHOWCASE</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-            Every vital metric,{' '}
-            <span className="text-blue-600">intelligently synthesized</span>
+            A clear view of{' '}
+            <span className="text-blue-600">sample health data</span>
           </h2>
           <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed font-normal">
-            No fragmented charts or disconnected spreadsheets. Experience a responsive,
-            real-time cockpit for human performance and cellular recovery.
+            Explore a responsive dashboard with illustrative sleep, recovery, activity,
+            and nutrition values. No live health data is connected in this preview.
           </p>
         </div>
 
@@ -126,13 +126,13 @@ export default function DashboardShowcase({ onOpenAuth }) {
               </div>
               <div>
                 <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-                  Autonomous Performance Cockpit
+                  FitnessAI Dashboard Preview
                   <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
-                    SYNC: LIVE
+                    SAMPLE DATA
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Aggregating Oura Gen 3 • Whoop 4.0 • Dexcom CGM • Apple HealthKit
+                  Illustrative values only • no device accounts connected
                 </p>
               </div>
             </div>
@@ -143,7 +143,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 { id: 'all', label: 'Complete Overview' },
                 { id: 'cardio', label: 'Cardiovascular' },
                 { id: 'sleep', label: 'Sleep & CNS' },
-                { id: 'fuel', label: 'Fuel & Glucose' },
+                { id: 'fuel', label: 'Food & hydration' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -161,9 +161,9 @@ export default function DashboardShowcase({ onOpenAuth }) {
           </div>
 
           {/* Core Metrics Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+          <div className="dashboard-card-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6" data-filter={activeMetricTab}>
             {/* 1. Recovery Score */}
-            <div className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-emerald-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
+            <div data-category="cardio" className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-emerald-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Recovery Score
@@ -176,19 +176,19 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 <span className="text-4xl font-black text-slate-900">94</span>
                 <span className="text-sm font-semibold text-emerald-600">%</span>
                 <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full ml-auto border border-emerald-200">
-                  +8% Baseline
+                  SAMPLE
                 </span>
               </div>
               <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-2">
                 <div className="dashboard-progress-fill bg-emerald-500 h-full w-[94%]" />
               </div>
               <p className="text-[11px] text-slate-500 font-medium">
-                Parasympathetic dominant. Prime CNS capacity for maximal training stimulus.
+                Example value shown for this sample interface.
               </p>
             </div>
 
             {/* 2. Sleep Score & Duration */}
-            <div className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-indigo-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
+            <div data-category="sleep" className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-indigo-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Sleep Architecture
@@ -215,7 +215,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
             </div>
 
             {/* 3. HRV & Resting Heart Rate */}
-            <div className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-blue-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
+            <div data-category="cardio" className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-blue-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                   HRV & Resting HR
@@ -238,12 +238,12 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 <div className="dashboard-progress-fill bg-blue-600 h-full w-[86%]" />
               </div>
               <p className="text-[11px] text-slate-500 font-medium">
-                Autonomic balance indicates negligible systemic inflammation.
+                Illustrative values shown without health interpretation.
               </p>
             </div>
 
             {/* 4. Activity & Strain */}
-            <div className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-amber-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
+            <div data-category="fuel" className="dashboard-card p-5 rounded-2xl bg-white border border-slate-200 shadow-sm relative group hover:border-amber-300 transition-all" onPointerMove={tiltOnPointerMove} onPointerLeave={resetPointerTilt}>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Dynamic Strain
@@ -263,7 +263,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 <div className="dashboard-progress-fill bg-amber-500 h-full w-[72%]" />
               </div>
               <p className="text-[11px] text-slate-500 font-medium">
-                Target strain budget: 14.0 - 16.5 based on 94% recovery.
+                Example activity value shown for layout purposes.
               </p>
             </div>
           </div>
@@ -275,11 +275,11 @@ export default function DashboardShowcase({ onOpenAuth }) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
                   <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                    Weekly Strain vs. Recovery Correlation
+                    Weekly sample values
                     <Info className="w-4 h-4 text-slate-400" />
                   </h4>
                   <p className="text-xs text-slate-500">
-                    Hover over any day to inspect autonomic response to training volume.
+                    Example values for layout demonstration, not a personal trend.
                   </p>
                 </div>
 
@@ -382,10 +382,10 @@ export default function DashboardShowcase({ onOpenAuth }) {
                 <div className="flex items-center justify-between mb-4">
                   <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
                     <Clock className="w-4 h-4 text-blue-600" />
-                    Adaptive Daily Protocol
+                    Example day notes
                   </h4>
                   <span className="text-[10px] text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full font-bold border border-blue-200">
-                    CHRONO-TUNED
+                    SAMPLE PLAN
                   </span>
                 </div>
 
@@ -427,7 +427,7 @@ export default function DashboardShowcase({ onOpenAuth }) {
                   type="button"
                   className="w-full py-2.5 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors flex items-center justify-center gap-1.5 shadow-sm"
                 >
-                  <span>Customize Your Protocol</span>
+                  <span>Explore the sample view</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>

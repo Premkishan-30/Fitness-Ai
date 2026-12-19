@@ -1,0 +1,12 @@
+/* Generated from design/palette.json. Do not edit by hand. */
+@theme {
+  --color-*: initial;
+  --color-navy: #14248A;
+  --color-deep-navy: #0C1757;
+  --color-sky: #1B98E0;
+  --color-light: #E8F1F2;
+  --color-white: #FFFFFF;
+  --color-navy-hover: #0F1C6E;
+  --font-sans: 'Figtree Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}

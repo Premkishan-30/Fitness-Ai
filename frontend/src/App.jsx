@@ -1,287 +1,217 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import gsap from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 
 import { useSmoothScroll } from './smoothScrollContext';
 import { IntroContext } from './introContext';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import FragmentedProblem from './components/FragmentedProblem';
-import MobileShowcase from './components/MobileShowcase';
-import Integrations from './components/Integrations';
-import CtaSection from './components/CtaSection';
-import Footer from './components/Footer';
-import EarlyAccessModal from './components/EarlyAccessModal';
-import AppWorkspace from './app/AppWorkspace';
+import { MOTION, isMotionReduced, useMotionReduced } from './motion/motionSystem.js';
+import { heroVisualReady } from './motion/heroReady.js';
+
 
 gsap.registerPlugin(CustomEase);
 CustomEase.create('fitnessIntroWipe', 'M0,0 C0.76,0 0.24,1 1,1');
 
 const INTRO_SESSION_KEY = 'fitness-ai-intro-shown';
+const AppWorkspace = lazy(() => import('./app/AppWorkspace.jsx'));
+const Styleguide = lazy(() => import('./components/Styleguide.jsx'));
+const BlogPage = lazy(() => import('./blog/BlogPage.jsx'));
+const Site = lazy(() => import('./site/Site.jsx'));
 
 function shouldPlayIntro(pathname) {
-  if (pathname.startsWith('/app')) return false;
+  if (
+    pathname.startsWith('/app')
+    || pathname.startsWith('/blog')
+    || pathname === '/styleguide'
+    || pathname === '/'
+    || isMotionReduced()
+  ) return false;
   const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
-  return forceIntro || import.meta.env.DEV || window.sessionStorage.getItem(INTRO_SESSION_KEY) !== 'true';
+  return forceIntro || window.sessionStorage.getItem(INTRO_SESSION_KEY) !== 'true';
+}
+
+function RouteSkeleton() {
+  return (
+    <div className="mv-route-skeleton" role="status" aria-label="Loading page">
+      <span className="mv-sr-only">Loading page</span>
+      <i /><i /><i /><i />
+    </div>
+  );
 }
 
 export default function App() {
   const { scrollTo, setEnabled, startLenis, stopLenis } = useSmoothScroll();
   const [pathname, setPathname] = useState(() => window.location.pathname);
-  const [authModal, setAuthModal] = useState({ open: false, mode: 'signup' });
+  const [transitionId, setTransitionId] = useState(0);
   const [introRequested] = useState(() => shouldPlayIntro(window.location.pathname));
   const [introDone, setIntroDone] = useState(() => !introRequested);
   const [introRevealReady, setIntroRevealReady] = useState(() => !introRequested);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-  const forceFullMotion = new URLSearchParams(window.location.search).get('motion') === '1';
-  const showIntro = introRequested && !introDone && !pathname.startsWith('/app');
+  const prefersReducedMotion = useMotionReduced();
+  const showIntro = introRequested
+    && !introDone
+    && !prefersReducedMotion
+    && !pathname.startsWith('/app')
+    && pathname !== '/styleguide';
   const introCompletionRef = useRef(false);
-  const pageRef = useRef(null);
-  const mainRef = useRef(null);
+  const introRef = useRef(null);
 
   useEffect(() => {
-    const handlePopState = () => setPathname(window.location.pathname);
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      const updateRoute = () => setPathname(path);
+      if (!prefersReducedMotion && typeof document.startViewTransition === 'function') {
+        document.startViewTransition(() => flushSync(updateRoute));
+      } else {
+        updateRoute();
+        if (!prefersReducedMotion) setTransitionId((id) => id + 1);
+      }
+    };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePreference = (event) => setPrefersReducedMotion(event.matches);
-    mediaQuery.addEventListener('change', updatePreference);
-    return () => mediaQuery.removeEventListener('change', updatePreference);
-  }, []);
+  }, [prefersReducedMotion]);
 
   useEffect(() => {
     setEnabled(!pathname.startsWith('/app'));
   }, [pathname, setEnabled]);
 
   const navigate = (path, replace = false) => {
-    if (window.location.pathname === path) return;
-    if (replace) window.history.replaceState({}, '', path);
-    else window.history.pushState({}, '', path);
-    setPathname(path);
-    scrollTo(0, { immediate: true });
+    const target = new URL(path, window.location.origin);
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const targetUrl = `${target.pathname}${target.search}${target.hash}`;
+    if (currentUrl === targetUrl) return;
+    const updateRoute = () => {
+      if (replace) window.history.replaceState({}, '', targetUrl);
+      else window.history.pushState({}, '', targetUrl);
+      setPathname(target.pathname);
+      scrollTo(0, { immediate: true });
+      if (!replace && !prefersReducedMotion && typeof document.startViewTransition !== 'function') {
+        setTransitionId((id) => id + 1);
+      }
+    };
+
+    if (!replace && !prefersReducedMotion && typeof document.startViewTransition === 'function') {
+      document.startViewTransition(() => flushSync(updateRoute));
+    } else {
+      updateRoute();
+    }
   };
 
   useEffect(() => {
-    if (!showIntro) return undefined;
+    if (!showIntro) {
+      if (introRequested && prefersReducedMotion && !introCompletionRef.current) {
+        introCompletionRef.current = true;
+        setIntroDone(true);
+        setIntroRevealReady(true);
+        window.sessionStorage.setItem(INTRO_SESSION_KEY, 'true');
+      }
+      return undefined;
+    }
     stopLenis();
-    let revealReady = false;
-    const markRevealReady = () => {
-      if (revealReady) return;
-      revealReady = true;
-      setIntroRevealReady(true);
-    };
+    const startedAt = performance.now();
+    const readiness = { fonts: false, assets: false, visual: false };
+    const counter = { value: 0 };
+    const counterElement = introRef.current?.querySelector('.site-loader__counter');
+    const progressTo = (value) => gsap.to(counter, { value, duration: 0.3, ease: MOTION.ease.out, overwrite: true });
+    let exitTimeline;
+    let entranceTimeline;
+    let hasExited = false;
+    let maxWaitTimer;
+    progressTo(16);
+    document.fonts?.ready.then(() => { readiness.fonts = true; progressTo(48); });
+    const heroImages = [...document.querySelectorAll('.hero-section img')];
+    Promise.all(heroImages.map((image) => image.decode?.().catch(() => undefined) || Promise.resolve()))
+      .then(() => { readiness.assets = true; progressTo(76); });
+    heroVisualReady.then(() => { readiness.visual = true; progressTo(100); });
+    const allReady = () => readiness.fonts && readiness.assets && readiness.visual;
     const completeIntro = () => {
-      if (introCompletionRef.current) return;
+      if (hasExited || introCompletionRef.current) return;
+      hasExited = true;
       introCompletionRef.current = true;
       window.sessionStorage.setItem(INTRO_SESSION_KEY, 'true');
-      markRevealReady();
+      setIntroRevealReady(true);
       setIntroDone(true);
       startLenis();
     };
-    const timeline = gsap.timeline({ onComplete: completeIntro });
-    const revealOnWipe = function revealOnWipe() {
-      if (this.progress() >= 0.7) markRevealReady();
+    const updateCounter = () => {
+      if (counterElement) counterElement.textContent = String(Math.round(counter.value)).padStart(3, '0');
+      if (!hasExited && (allReady() || performance.now() - startedAt >= 2200) && performance.now() - startedAt >= 900) {
+        if (!allReady()) progressTo(100);
+        exitTimeline?.play();
+      }
     };
-
-    if (prefersReducedMotion && !forceFullMotion) {
-      timeline
-        .fromTo('.site-loader__mark, .site-loader__wordmark, .site-loader__message',
-          { y: 8, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, ease: 'power2.out', stagger: 0.04 },
-          0
-        )
-        .to('.site-loader', {
-          opacity: 0,
-          duration: 0.36,
-          ease: 'power1.out',
-          onUpdate: revealOnWipe,
-        }, 0.6);
-    } else {
-      timeline
-        .to('.site-loader__mark path', {
-          strokeDashoffset: 0,
-          duration: 1.2,
-          ease: 'power1.inOut',
-        }, 0)
-        .fromTo('.site-loader__mark',
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.58, ease: 'power2.out' },
-          0.24
-        )
-        .fromTo('.site-loader__wordmark, .site-loader__message',
-          { y: 12, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.54, ease: 'power2.out', stagger: 0.08 },
-          0.4
-        )
-        .to('.site-loader', {
-          yPercent: -100,
-          duration: 0.9,
-          ease: 'fitnessIntroWipe',
-          onUpdate: revealOnWipe,
-        }, 1.2);
-    }
+    gsap.ticker.add(updateCounter);
+    maxWaitTimer = window.setTimeout(() => {
+      readiness.fonts = true;
+      readiness.assets = true;
+      readiness.visual = true;
+      progressTo(100);
+    }, 2200);
+    const context = gsap.context(() => {
+      entranceTimeline = gsap.timeline({ defaults: { ease: MOTION.ease.out } })
+        .to('.site-loader__dot', { scale: 1, opacity: 1, duration: 0.24, stagger: 0.08 })
+        .to('.site-loader__thread', { strokeDashoffset: 0, duration: 0.34 }, '-=0.12')
+        .fromTo('.site-loader__wordmark, .site-loader__message', { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.06 }, '-=0.08');
+      exitTimeline = gsap.timeline({ paused: true, onComplete: completeIntro })
+        .to(introRef.current, { yPercent: -105, clipPath: 'inset(0% 0% 100% 0% round 0% 0% 48% 48%)', duration: 0.68, ease: 'fitnessIntroWipe' })
+        .to('.mv-frame', { '--frame-inset': '1px', duration: 0.42, ease: MOTION.ease.inOut }, '<');
+    }, introRef);
     return () => {
-      timeline.kill();
+      gsap.ticker.remove(updateCounter);
+      window.clearTimeout(maxWaitTimer);
+      entranceTimeline?.kill();
+      exitTimeline?.kill();
+      progressTo(0).kill();
+      context.revert();
       startLenis();
     };
-  }, [forceFullMotion, pathname, prefersReducedMotion, showIntro, startLenis, stopLenis]);
+  }, [introRequested, pathname, prefersReducedMotion, showIntro, startLenis, stopLenis]);
 
-  useEffect(() => {
-    if (pathname.startsWith('/app') || !introRevealReady) {
-      return undefined;
-    }
-    const reducedMotion = prefersReducedMotion && !forceFullMotion;
-
-    const main = mainRef.current;
-    if (!main) return undefined;
-
-    const context = gsap.context(() => {
-      const entrance = gsap.timeline();
-      entrance
-        .fromTo('.site-navbar',
-          { autoAlpha: 0, y: reducedMotion ? 0 : -18 },
-          { autoAlpha: 1, y: 0, duration: reducedMotion ? 0.35 : 0.64, ease: 'power2.out' },
-          0
-        )
-        .fromTo('.watch-story__title-line-inner',
-          { autoAlpha: 0, yPercent: reducedMotion ? 0 : 105 },
-          { autoAlpha: 1, yPercent: 0, duration: reducedMotion ? 0.35 : 0.6, stagger: reducedMotion ? 0 : 0.06, ease: 'power3.out' },
-          0.06
-        )
-        .fromTo('.watch-story__eyebrow, .watch-story__description, .watch-story__actions, .watch-story__trust, .watch-story__feature',
-          { autoAlpha: 0, y: reducedMotion ? 0 : 16 },
-          { autoAlpha: 1, y: 0, duration: reducedMotion ? 0.35 : 0.52, stagger: reducedMotion ? 0 : 0.07, ease: 'power2.out' },
-          0.12
-        )
-        .fromTo('.watch-product',
-          { autoAlpha: 0, y: reducedMotion ? 0 : 18 },
-          { autoAlpha: 1, y: 0, duration: reducedMotion ? 0.35 : 0.7, ease: 'power2.out' },
-          0.26
-        );
-
-      gsap.utils.toArray('.health-network-heading, .mobile-showcase__intro, .integrations-minimal__heading')
-        .forEach((target) => {
-          gsap.fromTo(target,
-            { autoAlpha: 0, y: reducedMotion ? 0 : 28 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: reducedMotion ? 0.35 : 0.72,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: target,
-                start: 'top 86%',
-                toggleActions: 'play none none reverse',
-              },
-            }
-          );
-        });
-
-      gsap.fromTo('.site-footer > div > div',
-        { autoAlpha: 0, y: reducedMotion ? 0 : 26 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration: reducedMotion ? 0.35 : 0.7,
-          stagger: 0.1,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: '.site-footer',
-            start: 'top 88%',
-            toggleActions: 'play none none reverse',
-          },
-        }
-      );
-
-      if (!reducedMotion) {
-        gsap.to('.site-scroll-sheet__wave',
-          {
-            yPercent: 34,
-            scaleY: 1.12,
-            rotate: 2,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: main,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: 0.8,
-              invalidateOnRefresh: true,
-            },
-          }
-        );
-      }
-    }, pageRef);
-
-    return () => context.revert();
-  }, [forceFullMotion, introRevealReady, pathname, prefersReducedMotion]);
-
-  if (pathname.startsWith('/app')) {
-    return <AppWorkspace pathname={pathname} onNavigate={navigate} />;
-  }
-
-  const handleOpenAuth = (mode = 'signup') => {
-    setAuthModal({ open: true, mode });
-  };
-
-  const handleCloseAuth = () => {
-    setAuthModal({ open: false, mode: 'signup' });
+  const useViewTransition = !prefersReducedMotion && typeof document.startViewTransition === 'function';
+  const isStyleguide = import.meta.env.DEV && pathname === '/styleguide';
+  const routeMotion = {
+    initial: useViewTransition || prefersReducedMotion ? false : { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    exit: useViewTransition || prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -8 },
+    transition: { duration: prefersReducedMotion ? 0 : 0.32, ease: [0.2, 0.7, 0.2, 1] },
   };
 
   return (
     <IntroContext.Provider value={{ introDone, introRevealReady }}>
-    <div ref={pageRef} className="min-h-screen bg-light-bg text-dark flex flex-col font-sans selection:bg-blue-600 selection:text-white relative">
-      {showIntro && (
-        <div className="site-loader" role="status" aria-live="polite" aria-label="Loading Fitness health intelligence">
-          <div className="site-loader__content">
-            <div className="site-loader__mark">
-              <svg className="site-loader__pulse-mark" viewBox="0 0 32 32" aria-hidden="true">
-                <path pathLength="1" d="M2 16h6l4-9 6 18 4-9h8" />
-              </svg>
-            </div>
-            <div className="site-loader__wordmark">Fitness<span>AI</span></div>
-            <p className="site-loader__message">Bringing your health into focus.</p>
-          </div>
-        </div>
-      )}
-
-      <Navbar onOpenAuth={handleOpenAuth} />
-      <div className="site-scroll-sheet" aria-hidden="true">
-        <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="site-scroll-sheet-gradient" x1="0" x2="1" y1="0" y2="1">
-              <stop offset="0%" stopColor="var(--primary)" />
-              <stop offset="100%" stopColor="var(--btn)" />
-            </linearGradient>
-          </defs>
-          <path
-            className="site-scroll-sheet__wave"
-            d="M-120 510C180 360 350 680 650 520S1120 360 1560 560L1560 760C1130 600 970 800 650 700S180 560-120 760Z"
+      <div className="mv-app-shell">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div className="mv-route-frame" key={pathname} {...routeMotion}>
+            {pathname.startsWith('/app') ? (
+              <Suspense fallback={<RouteSkeleton />}>
+                <AppWorkspace pathname={pathname} onNavigate={navigate} />
+              </Suspense>
+            ) : pathname === '/blog' || pathname.startsWith('/blog/') ? (
+              <Suspense fallback={<RouteSkeleton />}>
+                <BlogPage pathname={pathname} onNavigate={navigate} />
+              </Suspense>
+            ) : isStyleguide ? (
+              <Suspense fallback={<RouteSkeleton />}>
+                <Styleguide />
+              </Suspense>
+            ) : (
+              <Suspense fallback={<RouteSkeleton />}>
+                <Site onNavigate={navigate} />
+              </Suspense>
+            )}
+          </motion.div>
+        </AnimatePresence>
+        {!useViewTransition && !prefersReducedMotion && transitionId > 0 && (
+          <motion.div
+            aria-hidden="true"
+            className="mv-route-wipe"
+            key={transitionId}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: [0, 1, 0] }}
+            transition={{ duration: 0.72, times: [0, 0.48, 1], ease: 'easeInOut' }}
           />
-        </svg>
+        )}
       </div>
-
-      <main ref={mainRef} className="flex-1 w-full overflow-x-clip">
-        <Hero onOpenAuth={handleOpenAuth} />
-        <FragmentedProblem />
-        <MobileShowcase onOpenAuth={handleOpenAuth} />
-        <Integrations onOpenAuth={handleOpenAuth} />
-        <CtaSection onOpenAuth={handleOpenAuth} />
-      </main>
-
-      <Footer onOpenAuth={handleOpenAuth} />
-
-      <EarlyAccessModal
-        isOpen={authModal.open}
-        mode={authModal.mode}
-        onClose={handleCloseAuth}
-        onContinue={() => navigate('/app')}
-      />
-    </div>
     </IntroContext.Provider>
   );
 }
+

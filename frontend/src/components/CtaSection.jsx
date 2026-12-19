@@ -44,12 +44,12 @@ export default function CtaSection({ onOpenAuth }) {
   };
 
   return (
-    <section ref={sectionRef} className="cta-band py-20 md:py-32 relative overflow-hidden border-b border-slate-200">
+    <section ref={sectionRef} className="cta-band relative overflow-hidden border-b border-slate-200">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
         {/* Badge */}
         <div className="cta-reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs sm:text-sm font-semibold mb-6 shadow-sm">
           <Sparkles className="w-4 h-4 text-blue-600" />
-          <span>JOIN THE CONNECTED HEALTH PLATFORM</span>
+          <span>EXPLORE THE CONNECTED HEALTH PREVIEW</span>
         </div>
 
         {/* Large Headline */}
@@ -62,8 +62,8 @@ export default function CtaSection({ onOpenAuth }) {
 
         {/* Supporting Message */}
         <p className="cta-reveal text-base sm:text-xl text-slate-600 max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
-          Connect your wearables, synchronize your lab biomarkers, and let the Fitness AI
-          orchestrate your daily sleep, recovery, and training in one connected picture.
+          Explore how sample sleep, recovery, activity, and health-record views fit together.
+          This product preview does not connect devices or use personal health data.
         </p>
 
         {/* Interactive Email Capture or Direct CTA */}
@@ -74,8 +74,7 @@ export default function CtaSection({ onOpenAuth }) {
             </div>
             <h3 className="text-lg font-bold text-slate-900 mb-1">You're on the Priority List</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              We sent a demonstration confirmation to <span className="font-bold text-slate-900">{email}</span>.
-              Your account provisioning invitation will arrive shortly.
+              This is a frontend preview. No email was sent and no account was created for <span className="font-bold text-slate-900">{email}</span>.
             </p>
           </div>
         ) : (
@@ -115,17 +114,17 @@ export default function CtaSection({ onOpenAuth }) {
         <div className="cta-reveal flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 mt-12 pt-8 border-t border-slate-200">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>14-day risk-free evaluation</span>
+            <span>Join the early-access list.</span>
           </div>
           <span>•</span>
           <div className="flex items-center gap-2">
             <Lock className="w-4 h-4 text-blue-600" />
-            <span>Encrypted zero-knowledge storage</span>
+            <span>Preview: security details coming soon.</span>
           </div>
           <span>•</span>
           <div className="flex items-center gap-2">
             <Activity className="w-4 h-4 text-blue-600" />
-            <span>Compatible with all standard wearables</span>
+            <span>Device connection preview only</span>
           </div>
         </div>
       </div>

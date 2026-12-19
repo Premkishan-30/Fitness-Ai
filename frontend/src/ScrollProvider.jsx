@@ -3,6 +3,7 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SmoothScrollContext } from './smoothScrollContext';
+import { useMotionReduced } from './motion/motionSystem.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,16 +11,7 @@ export default function ScrollProvider({ children }) {
   const lenisRef = useRef(null);
   const isStoppedRef = useRef(false);
   const [enabled, setEnabled] = useState(() => !window.location.pathname.startsWith('/app'));
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  );
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePreference = (event) => setPrefersReducedMotion(event.matches);
-    mediaQuery.addEventListener('change', updatePreference);
-    return () => mediaQuery.removeEventListener('change', updatePreference);
-  }, []);
+  const prefersReducedMotion = useMotionReduced();
 
   useEffect(() => {
     if (!enabled || prefersReducedMotion) return undefined;
@@ -42,9 +34,41 @@ export default function ScrollProvider({ children }) {
     lenis.on('scroll', updateScrollTrigger);
     gsap.ticker.add(updateLenis);
 
-    const timer = window.setTimeout(() => ScrollTrigger.refresh(), 350);
+    let refreshFrame = 0;
+    let active = true;
+    const refresh = () => {
+      if (active) ScrollTrigger.refresh();
+    };
+    const scheduleRefresh = () => {
+      if (!active) return;
+      if (refreshFrame) window.cancelAnimationFrame(refreshFrame);
+      refreshFrame = window.requestAnimationFrame(refresh);
+    };
+    const onImageLoad = (event) => {
+      if (event.target instanceof HTMLImageElement) scheduleRefresh();
+    };
+    window.addEventListener('resize', scheduleRefresh, { passive: true });
+    document.addEventListener('load', onImageLoad, true);
+    const observedMain = document.querySelector('main');
+    let documentHeight = document.documentElement.scrollHeight;
+    const contentObserver = observedMain && 'ResizeObserver' in window
+      ? new ResizeObserver(() => {
+        const nextHeight = document.documentElement.scrollHeight;
+        if (nextHeight === documentHeight) return;
+        documentHeight = nextHeight;
+        scheduleRefresh();
+      })
+      : null;
+    contentObserver?.observe(observedMain);
+    window.requestAnimationFrame(scheduleRefresh);
+    document.fonts?.ready.then(scheduleRefresh);
+
     return () => {
-      window.clearTimeout(timer);
+      active = false;
+      if (refreshFrame) window.cancelAnimationFrame(refreshFrame);
+      contentObserver?.disconnect();
+      window.removeEventListener('resize', scheduleRefresh);
+      document.removeEventListener('load', onImageLoad, true);
       gsap.ticker.remove(updateLenis);
       lenis.off('scroll', updateScrollTrigger);
       if (lenisRef.current === lenis) {

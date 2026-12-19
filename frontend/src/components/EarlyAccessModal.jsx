@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { 
   X, 
   CheckCircle2, 
@@ -6,6 +6,8 @@ import {
   Activity, 
   Lock 
 } from 'lucide-react';
+import Modal from './Modal';
+import { BRAND } from '../brand.js';
 
 export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) {
   const [name, setName] = useState('');
@@ -14,21 +16,12 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
   const [goal, setGoal] = useState('Optimize autonomic recovery & sleep');
   const [isSuccess, setIsSuccess] = useState(false);
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'hidden';
-    }
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = 'unset';
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  const handleClose = () => {
+    setIsSuccess(false);
+    setName('');
+    setEmail('');
+    onClose();
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -44,20 +37,16 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      data-lenis-prevent
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      labelledBy="early-access-modal-title"
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200"
+      dialogClassName="relative w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl z-10 animate-in zoom-in-95 duration-200 p-6 sm:p-8 text-slate-900"
     >
-      {/* Click outside backdrop */}
-      <div className="absolute inset-0" onClick={onClose} />
-
-      {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-lg rounded-3xl bg-white border border-slate-200 shadow-2xl z-10 animate-in zoom-in-95 duration-200 p-6 sm:p-8 text-slate-900">
         {/* Close button */}
         <button
-          onClick={onClose}
+          onClick={handleClose}
           className="absolute top-5 right-5 p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
           aria-label="Close dialog"
         >
@@ -69,8 +58,8 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
             <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-extrabold text-slate-900">
-              {mode === 'signin' ? 'Session Authenticated' : 'Welcome to Fitness'}
+            <h3 id="early-access-modal-title" className="text-2xl font-extrabold text-slate-900">
+              {mode === 'signin' ? 'Session Authenticated' : `Welcome to ${BRAND.name}`}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto leading-relaxed">
               {mode === 'signin'
@@ -99,7 +88,7 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
               </span>
             </div>
 
-            <h3 className="text-2xl font-black text-slate-900 tracking-tight mb-2">
+            <h3 id="early-access-modal-title" className="text-2xl font-black text-slate-900 tracking-tight mb-2">
               {mode === 'signin' ? 'Sign into your account' : 'Start your unified health journey'}
             </h3>
             <p className="text-xs text-slate-500 mb-6">
@@ -201,7 +190,6 @@ export default function EarlyAccessModal({ isOpen, mode, onClose, onContinue }) 
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </Modal>
   );
 }

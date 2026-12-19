@@ -34,7 +34,7 @@
   left: var(--stage-shadow-inset);
   height: var(--stage-shadow-height);
   border-radius: 50%;
-  background: rgb(5 16 75);
+  background: var(--color-deep-navy);
   filter: blur(var(--stage-shadow-blur));
   transform-origin: center;
   will-change: transform, opacity;
@@ -58,7 +58,7 @@
 
 .device-carousel__image {
   display: block;
-  width: auto;
+  width: min(var(--device-max-width), var(--device-max-width-px));
   height: auto;
   min-width: 0;
   min-height: 0;
@@ -83,34 +83,34 @@
 .device-carousel__card {
   width: min(100%, var(--stage-card-width));
   padding: 14px 16px;
-  border: 1px solid rgb(255 255 255 / 62%);
+  border: 1px solid color-mix(in srgb, var(--color-white) 62%, transparent);
   border-radius: 18px;
-  background: rgb(255 255 255 / 84%);
-  box-shadow: 0 16px 40px rgb(7 20 83 / 17%);
-  color: #14248A;
+  background: color-mix(in srgb, var(--color-white) 84%, transparent);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-deep-navy) 17%, transparent);
+  color: var(--color-navy);
   backdrop-filter: blur(16px);
 }
 
 .device-carousel__card > span {
-  color: #14248A;
-  font: 700 9px/1 var(--font-mono);
+  color: var(--color-navy);
+  font: 700 12px/1 var(--font-mono);
   letter-spacing: 0.12em;
 }
 
 .device-carousel__card > strong {
   display: block;
   margin-top: 8px;
-  color: #0C1757;
+  color: var(--color-deep-navy);
   font-size: clamp(17px, 1.4vw, 20px);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.01em;
   line-height: 1.1;
 }
 
 .device-carousel__card > p {
   margin: 6px 0 0;
-  color: #14248A;
-  font-size: 11px;
+  color: var(--color-navy);
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -130,18 +130,18 @@
   overflow: hidden;
   place-items: center;
   padding: 8px 10px 10px;
-  border: 1px solid rgb(255 255 255 / 55%);
+  border: 1px solid color-mix(in srgb, var(--color-white) 55%, transparent);
   border-radius: 99px;
-  background: rgb(255 255 255 / 22%);
-  color: rgb(255 255 255 / 78%);
+  background: color-mix(in srgb, var(--color-white) 22%, transparent);
+  color: color-mix(in srgb, var(--color-white) 78%, transparent);
   cursor: pointer;
-  font: 700 9px/1 var(--font-mono);
+  font: 700 12px/1 var(--font-mono);
 }
 
 .device-carousel__steps button.is-active {
-  border-color: rgb(255 255 255 / 86%);
-  background: rgb(255 255 255 / 92%);
-  color: #14248A;
+  border-color: color-mix(in srgb, var(--color-white) 86%, transparent);
+  background: color-mix(in srgb, var(--color-white) 92%, transparent);
+  color: var(--color-navy);
 }
 
 .device-carousel__steps button i {
@@ -151,7 +151,7 @@
   left: 8px;
   height: 2px;
   border-radius: 99px;
-  background: #14248A;
+  background: var(--color-navy);
   transform: scaleX(0);
   transform-origin: left center;
 }
@@ -165,7 +165,7 @@
 }
 
 .device-carousel button:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 94%);
+  outline: 2px solid color-mix(in srgb, var(--color-white) 94%, transparent);
   outline-offset: 3px;
 }
 

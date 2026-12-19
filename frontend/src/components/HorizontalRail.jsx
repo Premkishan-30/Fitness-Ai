@@ -1,4 +1,4 @@
-import { useRef, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { 
   Moon, 
   Heart, 
@@ -9,34 +9,26 @@ import {
   Watch, 
   FileText, 
   Clock, 
-  Zap, 
   ArrowRight 
 } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export default function HorizontalRail({ onOpenAuth }) {
-  const containerRef = useRef(null);
-  const trackRef = useRef(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isDesktop, setIsDesktop] = useState(true);
 
   const panels = [
     {
       id: 'sleep',
       step: '01',
-      tag: 'SLEEP ARCHITECTURE',
+      tag: 'Sleep patterns',
       title: 'Sleep Intelligence',
       description:
-        'Continuous sleep architecture tracking with real-time hypnogram stages, sleep debt calculation, and circadian phase alignment.',
+        'An illustrative sleep view with sample stage summaries and timing context.',
       icon: Moon,
       color: 'from-indigo-500 to-blue-500',
       badgeColor: 'text-indigo-400 bg-indigo-500/10 border-indigo-500/30',
       mockup: (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+        <div className="space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-white/10">
             <div>
               <span className="text-[10px] uppercase tracking-wider text-slate-400">Sleep Score</span>
               <div className="text-3xl font-extrabold text-white">91 <span className="text-sm font-normal text-slate-400">/ 100</span></div>
@@ -81,10 +73,10 @@ export default function HorizontalRail({ onOpenAuth }) {
     {
       id: 'recovery',
       step: '02',
-      tag: 'CENTRAL NERVOUS SYSTEM',
+      tag: 'Rest and recovery',
       title: 'Recovery & Daily Readiness',
       description:
-        'Autonomic nervous system balance calculated from high-frequency heart rate variability (HRV) and nocturnal resting pulse trends.',
+        'A sample readiness card that places recovery and resting heart rate side by side.',
       icon: Heart,
       color: 'from-blue-500 to-blue-500',
       badgeColor: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/30',
@@ -127,10 +119,10 @@ export default function HorizontalRail({ onOpenAuth }) {
     {
       id: 'strain',
       step: '03',
-      tag: 'DYNAMIC CARDIO LOAD',
+      tag: 'Activity and effort',
       title: 'Activity & Dynamic Strain',
       description:
-        'Quantify cardiovascular load and muscular fatigue in real-time, matching workout intensity to your actual recovery capacity.',
+        'Explore sample activity values and a mock training context in one screen.',
       icon: Flame,
       color: 'from-blue-500 to-blue-500',
       badgeColor: 'text-blue-400 bg-blue-500/10 border-blue-500/30',
@@ -183,10 +175,10 @@ export default function HorizontalRail({ onOpenAuth }) {
     {
       id: 'nutrition',
       step: '04',
-      tag: 'METABOLIC STABILITY',
+      tag: 'Food and hydration',
       title: 'Nutrition & Hydration',
       description:
-        'Continuous metabolic fuel tracking with continuous glucose stability curves, micronutrient density, and sweat-loss hydration targets.',
+        'A product mockup for nutrition and hydration notes; it does not measure glucose or fluid loss.',
       icon: Droplets,
       color: 'from-cyan-500 to-blue-500',
       badgeColor: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
@@ -250,10 +242,10 @@ export default function HorizontalRail({ onOpenAuth }) {
     {
       id: 'biomarkers',
       step: '05',
-      tag: 'CLINICAL LAB OCR',
+      tag: 'Health reports',
       title: 'Biomarkers & Health Reports',
       description:
-        'Automatic ingestion and OCR parsing of clinical lab tests, translating cold numbers into longitudinal cardiovascular and metabolic trends.',
+        'Illustrative biomarker values show how units and reference context could be displayed. No lab files are processed or interpreted.',
       icon: FileText,
       color: 'from-blue-600 to-indigo-600',
       badgeColor: 'text-blue-400 bg-blue-500/10 border-blue-500/30',
@@ -300,10 +292,10 @@ export default function HorizontalRail({ onOpenAuth }) {
     {
       id: 'longevity',
       step: '06',
-      tag: 'PHENOTYPIC PACE',
+      tag: 'Long-term trends',
       title: 'Biological Age & Long-Term Trends',
       description:
-        'Multi-system biological age estimation based on phenotypic biomarker decay rates and continuous physiological resilience.',
+        'A sample trend layout for exploring health values over time; no biological age estimate is made.',
       icon: TrendingUp,
       color: 'from-violet-500 to-purple-600',
       badgeColor: 'text-purple-400 bg-purple-500/10 border-purple-500/30',
@@ -320,14 +312,12 @@ export default function HorizontalRail({ onOpenAuth }) {
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-purple-950/20 border border-purple-500/20">
+          <div className="p-2.5 rounded-xl bg-purple-950/20 border border-purple-500/20">
             <div className="flex justify-between items-center text-xs mb-1">
               <span className="font-semibold text-white">Pace of Aging</span>
               <span className="font-bold text-emerald-400 font-mono">0.81 yr / yr</span>
             </div>
-            <p className="text-[11px] text-slate-400">
-              For every 1 chronological year, your biological systems age 9.7 months.
-            </p>
+            <p className="text-[11px] text-slate-400">9.7 months of biological aging per chronological year.</p>
           </div>
 
           <div className="grid grid-cols-2 gap-2 text-xs">
@@ -346,10 +336,10 @@ export default function HorizontalRail({ onOpenAuth }) {
     {
       id: 'coach',
       step: '07',
-      tag: 'CONTEXTUAL REASONING',
+      tag: 'Coach preview',
       title: 'AI Fitness & Health Coach',
       description:
-        'A proactive intelligence partner that continuously reorganizes your training, recovery protocols, and nutrition based on real-time physiology.',
+        'A scripted coach conversation preview with example wellness prompts, not personalized guidance.',
       icon: Bot,
       color: 'from-blue-500 to-cyan-500',
       badgeColor: 'text-blue-400 bg-blue-500/10 border-blue-500/30',
@@ -357,24 +347,24 @@ export default function HorizontalRail({ onOpenAuth }) {
         <div className="space-y-3">
           <div className="flex items-center gap-2 pb-2 border-b border-white/10">
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-            <span className="text-xs font-bold text-white">Fitness AI Engine v3.4</span>
-            <span className="text-[10px] font-mono text-slate-400 ml-auto">ACTIVE AGENT</span>
+            <span className="text-xs font-bold text-white">FitnessAI Coach Preview</span>
+            <span className="text-xs font-mono text-slate-400 ml-auto">DEMO</span>
           </div>
 
           {/* Chat Bubbles */}
           <div className="space-y-2 text-xs">
-            <div className="p-3 rounded-2xl rounded-tl-sm bg-blue-600/20 border border-blue-500/30 text-slate-200">
+            <div className="p-2.5 rounded-2xl rounded-tl-sm bg-blue-600/20 border border-blue-500/30 text-slate-200">
               <span className="text-[10px] font-bold text-blue-400 block mb-1">FITNESS COACH</span>
-              "Recovery is 94% with 1h 53m deep sleep. I shifted tomorrow's rest day to Friday and programmed heavy barbell deadlifts for today."
+              "Recovery is strong. Today's plan prioritizes an easy aerobic session."
             </div>
 
             <div className="p-2.5 rounded-2xl rounded-tr-sm bg-white/[0.05] border border-white/10 text-slate-300 ml-6 text-right">
               "Can I add 30m easy swimming this afternoon?"
             </div>
 
-            <div className="p-3 rounded-2xl rounded-tl-sm bg-blue-600/20 border border-blue-500/30 text-slate-200">
+            <div className="p-2.5 rounded-2xl rounded-tl-sm bg-blue-600/20 border border-blue-500/30 text-slate-200">
               <span className="text-[10px] font-bold text-blue-400 block mb-1">FITNESS COACH</span>
-              "Yes, keep heart rate strictly under 122 bpm (Zone 1) to accelerate lymphatic drainage without tapping into muscle glycogen."
+              "Add 30 minutes of easy movement while staying in Zone 1."
             </div>
           </div>
         </div>
@@ -383,10 +373,10 @@ export default function HorizontalRail({ onOpenAuth }) {
     {
       id: 'wearables',
       step: '08',
-      tag: 'ZERO-LATENCY SYNC',
+      tag: 'Device preview',
       title: 'Wearable & Device Connections',
       description:
-        'Zero-friction bi-directional synchronization with leading medical-grade CGMs, smart rings, chest straps, and smart sleep pods.',
+        'A visual preview of device categories; no live connection or data synchronization is available here.',
       icon: Watch,
       color: 'from-cyan-500 to-blue-500',
       badgeColor: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
@@ -399,12 +389,12 @@ export default function HorizontalRail({ onOpenAuth }) {
 
           <div className="grid grid-cols-2 gap-2 text-xs">
             {[
-              { name: 'Apple HealthKit', status: 'Connected • All Metrics' },
-              { name: 'Whoop 4.0 Strap', status: 'Connected • Strain & Recovery' },
-              { name: 'Oura Ring Gen 3', status: 'Connected • Sleep & Temp' },
-              { name: 'Dexcom G7 CGM', status: 'Connected • Realtime Glucose' },
-              { name: 'Withings Body Scan', status: 'Connected • Impedance & ECG' },
-              { name: 'Eight Sleep Pod 4', status: 'Connected • Dynamic Temp' },
+              { name: 'Apple HealthKit', status: 'All metrics' },
+              { name: 'Whoop 4.0', status: 'Strain & recovery' },
+              { name: 'Oura Ring', status: 'Sleep & temperature' },
+              { name: 'Dexcom G7', status: 'Realtime glucose' },
+              { name: 'Withings', status: 'Impedance & ECG' },
+              { name: 'Eight Sleep', status: 'Dynamic temperature' },
             ].map((device) => (
               <div
                 key={device.name}
@@ -419,208 +409,59 @@ export default function HorizontalRail({ onOpenAuth }) {
             ))}
           </div>
 
-          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
-            <span>Security: AES-256 GCM End-to-End</span>
-            <span className="text-blue-400">40+ Brands Supported</span>
+          <div className="pt-2 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+            <span>Preview: security details coming soon.</span>
+            <span className="text-blue-400">Integration preview</span>
           </div>
         </div>
       ),
     },
   ];
 
-  // GSAP Horizontal Pinning Setup
-  useEffect(() => {
-    const checkWidth = () => {
-      setIsDesktop(window.innerWidth >= 1024);
-    };
-    checkWidth();
-    window.addEventListener('resize', checkWidth);
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion || window.innerWidth < 1024) {
-      return () => window.removeEventListener('resize', checkWidth);
-    }
-
-    const container = containerRef.current;
-    const track = trackRef.current;
-    if (!container || !track) return () => window.removeEventListener('resize', checkWidth);
-
-    const ctx = gsap.context(() => {
-      const getScrollAmount = () => {
-        return track.scrollWidth - window.innerWidth + 80;
-      };
-
-      const scrollTween = gsap.to(track, {
-        x: () => -getScrollAmount(),
-        ease: 'none',
-        scrollTrigger: {
-          trigger: container,
-          pin: true,
-          scrub: 1,
-          start: 'top top',
-          end: () => `+=${getScrollAmount() * 1.15}`,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            const raw = self.progress * panels.length;
-            const current = Math.min(Math.floor(raw), panels.length - 1);
-            setActiveIndex(current);
-          },
-        },
-      });
-
-      return () => {
-        if (scrollTween.scrollTrigger) scrollTween.scrollTrigger.kill();
-      };
-    }, container);
-
-    return () => {
-      window.removeEventListener('resize', checkWidth);
-      ctx.revert();
-    };
-  }, [panels.length]);
-
-  const scrollToPanel = (idx) => {
-    setActiveIndex(idx);
-    if (!isDesktop) {
-      const el = document.getElementById(`rail-panel-${idx}`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    }
-  };
+  const selected = panels[activeIndex];
+  const SelectedIcon = selected.icon;
+  const inputs = {
+    sleep: 'Sleep duration · stages · bedtime',
+    recovery: 'Resting heart rate · HRV · recent activity',
+    activity: 'Movement · session duration · effort',
+    nutrition: 'Meal notes · hydration entries · routines',
+    biomarkers: 'Values and ranges entered in a sample report',
+    longevity: 'Illustrative values shown across time',
+    coach: 'Example prompts and a scripted conversation',
+    wearables: 'Device categories shown as a preview',
+  }[selected.id];
 
   return (
-    <section
-      id="rail"
-      ref={containerRef}
-      className="relative w-full bg-dark text-white overflow-hidden border-y border-white/5"
-    >
-      {/* Background glow effects */}
-      <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-blue-600/10 blur-[160px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] bg-cyan-600/10 blur-[140px] rounded-full pointer-events-none" />
-
-      {/* Header Bar inside the section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold uppercase tracking-wider mb-3">
-              <Zap className="w-3.5 h-3.5" />
-              <span>THE HORIZONTAL FEATURE RAIL</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-              Unified Intelligence in{' '}
-              <span className="text-gradient-blue">Eight Core Dimensions</span>
-            </h2>
-            <p className="text-sm sm:text-base text-slate-300 mt-2 max-w-2xl font-normal">
-              Scroll through the full depth of the Fitness platform. Each dimension
-              continuously feeds the central reasoning engine.
-            </p>
+    <section id="dimensions" className="dimension-explorer">
+      <div className="dimension-explorer__inner">
+        <header className="dimension-explorer__heading">
+          <span>One system, different signals</span>
+          <h2>Eight ways to understand <em>your day.</em></h2>
+          <p>Choose a view to see what it includes and how it could help put your routines in context.</p>
+        </header>
+        <div className="dimension-explorer__layout">
+          <div className="dimension-explorer__list" role="group" aria-label="Health dimensions">
+            {panels.map((panel, index) => {
+              const Icon = panel.icon;
+              return <button key={panel.id} type="button" aria-pressed={activeIndex === index} onClick={() => setActiveIndex(index)} className={activeIndex === index ? 'is-active' : ''}>
+                <span className="dimension-explorer__icon"><Icon size={18} /></span>
+                <span><strong>{panel.title}</strong><small>{panel.tag}</small></span>
+                <span className="dimension-explorer__index">{String(index + 1).padStart(2, '0')}</span>
+              </button>;
+            })}
           </div>
-
-          {/* Progress Indicator & Counter */}
-          <div className="flex items-center gap-4 shrink-0">
-            <div className="text-right">
-              <span className="text-[10px] text-slate-400 uppercase tracking-widest block font-medium">
-                Dimension
-              </span>
-              <span className="text-2xl font-black text-blue-400 font-mono">
-                {String(activeIndex + 1).padStart(2, '0')}{' '}
-                <span className="text-sm text-slate-500 font-normal">/ 08</span>
-              </span>
+          <div className="dimension-explorer__detail" id="dimension-panel" aria-live="polite">
+            <div className="dimension-explorer__detail-copy">
+              <span className="dimension-explorer__selected"><SelectedIcon size={17} /> {selected.tag}</span>
+              <h3>{selected.title}</h3>
+              <p>{selected.description}</p>
+              <div className="dimension-explorer__input"><small>IN THIS SAMPLE VIEW</small><span>{inputs}</span></div>
+              <button type="button" onClick={() => onOpenAuth('signup')}>Explore the preview <ArrowRight size={16} /></button>
             </div>
-
-            {/* Quick jumps */}
-            <div className="hidden sm:flex items-center gap-1.5 bg-slate-900/80 p-1.5 rounded-full border border-white/10">
-              {panels.map((p, idx) => (
-                <button
-                  key={p.id}
-                  onClick={() => scrollToPanel(idx)}
-                  className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
-                    activeIndex === idx
-                      ? 'w-7 bg-blue-500 shadow-md shadow-blue-500/50'
-                      : 'bg-slate-700 hover:bg-slate-500'
-                  }`}
-                  aria-label={`Jump to panel ${p.step}: ${p.title}`}
-                />
-              ))}
-            </div>
+            <div className="dimension-explorer__mockup">{selected.mockup}</div>
           </div>
         </div>
-      </div>
-
-      {/* Desktop Horizontal Track / Mobile Touch Track */}
-      <div className="w-full pb-16 lg:pb-24 overflow-x-auto lg:overflow-visible no-scrollbar">
-        <div
-          ref={trackRef}
-          className="flex flex-row gap-6 sm:gap-8 px-4 sm:px-8 lg:px-16 w-max items-stretch"
-        >
-          {panels.map((panel, idx) => {
-            const Icon = panel.icon;
-            const isActive = activeIndex === idx;
-
-            return (
-              <div
-                id={`rail-panel-${idx}`}
-                key={panel.id}
-                className={`w-[85vw] sm:w-[460px] lg:w-[500px] shrink-0 rounded-3xl p-6 sm:p-8 glass-panel border transition-all duration-500 flex flex-col justify-between ${
-                  isActive
-                    ? 'border-blue-500/40 shadow-2xl shadow-blue-900/20 bg-dark'
-                    : 'border-white/10 hover:border-white/20 bg-dark'
-                }`}
-              >
-                {/* Panel Top Header */}
-                <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`p-3 rounded-2xl bg-gradient-to-tr ${panel.color} text-white shadow-lg`}
-                      >
-                        <Icon className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <span className="text-[10px] font-mono font-bold tracking-widest text-slate-400 block">
-                          MODULE {panel.step}
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${panel.badgeColor}`}
-                        >
-                          {panel.tag}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Title & Description */}
-                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white mb-3">
-                    {panel.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal mb-6">
-                    {panel.description}
-                  </p>
-                </div>
-
-                {/* Realistic Product-Interface Preview */}
-                <div className="rounded-2xl bg-dark/90 border border-white/10 p-5 shadow-inner">
-                  {panel.mockup}
-                </div>
-
-                {/* Bottom CTA trigger */}
-                <div className="pt-6 mt-6 border-t border-white/5 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400">
-                    Illustrative biometric simulation
-                  </span>
-                  <button
-                    onClick={() => onOpenAuth('signup')}
-                    type="button"
-                    className="text-xs font-semibold text-blue-400 hover:text-blue-300 flex items-center gap-1 group"
-                  >
-                    <span>Inspect module</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <p className="dimension-explorer__disclaimer">Illustrative sample screens. No live health data or device connections.</p>
       </div>
     </section>
   );

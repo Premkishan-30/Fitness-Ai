@@ -17,7 +17,7 @@ const CAROUSEL_CONFIG = {
   perspective: 1400,
   layout: {
     compactBreakpoint: 900,
-    compactScale: 0.7,
+    compactScale: 0.9,
     infoRowHeight: 150,
     cardWidth: 380,
   },
@@ -31,7 +31,7 @@ const CAROUSEL_CONFIG = {
     laptop: '/devices/laptop-mockup.png',
   },
   deviceCaps: {
-    phone: { maxWidth: 330, maxHeightVh: 74, maxHeight: 620, maxWidthPercent: 100, maxHeightPercent: 100 },
+    phone: { maxWidth: 400, maxHeightVh: 82, maxHeight: 700, maxWidthPercent: 100, maxHeightPercent: 100 },
     tablet: { maxWidth: 640, maxHeight: 900, maxWidthPercent: 92, maxHeightPercent: 100 },
     watch: { maxWidth: 320, maxHeightVh: 70, maxHeight: 560, maxWidthPercent: 100, maxHeightPercent: 92 },
     laptop: { maxWidth: 720, maxHeight: 500, maxWidthPercent: 100, maxHeightPercent: 100 },
@@ -314,7 +314,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setHasFocus(false);
       }}
-      aria-label="Fitness AI device carousel"
+      aria-label="FitnessAI device carousel"
     >
       <div className={`device-carousel__stage device-carousel__stage--${device.id}`}>
         <div className="device-carousel__scene">
@@ -323,7 +323,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
             <img
               className={`device-carousel__image device-carousel__image--${device.id}`}
               src={device.src}
-              alt={`${device.name} displaying the Fitness AI app`}
+              alt={`${device.name} displaying the FitnessAI app`}
               draggable={false}
             />
           </div>
@@ -341,7 +341,7 @@ export default function HeroDeviceCarousel({ heroRef }) {
                 type="button"
                 className={index === activeIndex ? 'is-active' : ''}
                 onClick={() => handleSelect(index)}
-                aria-label={`Show ${item.name}`}
+                aria-label={`${String(index + 1).padStart(2, '0')} ${item.name}`}
                 aria-pressed={index === activeIndex}
               >
                 <span>{String(index + 1).padStart(2, '0')}</span>

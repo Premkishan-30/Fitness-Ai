@@ -1,23 +1,46 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Activity, Menu, X, ArrowRight } from 'lucide-react';
 import { useSmoothScroll } from '../smoothScrollContext';
+import { BRAND } from '../brand.js';
 
-export default function Navbar({ onOpenAuth }) {
+export default function Navbar({ onOpenAuth, onNavigate, pathname = '/', hidden = false }) {
   const { scrollTo } = useSmoothScroll();
   const [scrolled, setScrolled] = useState(false);
+  const [hiddenOnScroll, setHiddenOnScroll] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('rail');
+  const [activeSection, setActiveSection] = useState('home');
+  const navbarRef = useRef(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 16);
+    const navbar = navbarRef.current;
+    if (!navbar) return undefined;
+    const updateHeight = () => {
+      document.documentElement.style.setProperty('--mv-navbar-height', `${Math.ceil(navbar.getBoundingClientRect().height)}px`);
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    updateHeight();
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(navbar);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
-    const sections = ['platform', 'rail', 'showcase', 'integrations']
+    let previousY = window.scrollY;
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      setScrolled(currentY > 16);
+      if (mobileMenuOpen || currentY < 80 || Math.abs(currentY - previousY) < 6) {
+        if (currentY < 80) setHiddenOnScroll(false);
+      } else {
+        setHiddenOnScroll(currentY > previousY);
+      }
+      previousY = currentY;
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    const sections = ['platform', 'dimensions', 'showcase', 'integrations']
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     if (!sections.length) return undefined;
@@ -33,13 +56,19 @@ export default function Navbar({ onOpenAuth }) {
 
   const navLinks = [
     { name: 'Platform', href: '#platform' },
-    { name: 'Experience', href: '#rail' },
+    { name: 'Experience', href: '#dimensions' },
     { name: 'App', href: '#showcase' },
     { name: 'Integrations', href: '#integrations' },
+    { name: 'Journal', href: '/blog' },
   ];
 
   const handleLinkClick = (e, href) => {
     setMobileMenuOpen(false);
+    if (href.startsWith('/')) {
+      e.preventDefault();
+      onNavigate?.(href);
+      return;
+    }
     const element = document.querySelector(href);
     if (element) {
       e.preventDefault();
@@ -49,7 +78,9 @@ export default function Navbar({ onOpenAuth }) {
 
   return (
     <header
-      className={`site-navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      ref={navbarRef}
+      inert={hidden}
+      className={`site-navbar fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${hiddenOnScroll && !mobileMenuOpen ? 'site-navbar--hidden' : ''} ${
         scrolled
           ? 'py-3'
           : 'py-4'
@@ -62,20 +93,17 @@ export default function Navbar({ onOpenAuth }) {
             href="#rail"
             onClick={(e) => handleLinkClick(e, '#rail')}
             className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-blue-500 rounded-lg p-1"
-            aria-label="Fitness Homepage"
+            aria-label={`${BRAND.name} homepage`}
           >
             <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-sm shadow-blue-500/25 transition-transform duration-300 group-hover:scale-105">
               <Activity className="w-5 h-5 text-white animate-pulse" />
             </div>
             <div className="flex flex-col">
-              <span className="font-extrabold text-lg tracking-tight text-slate-900 flex items-center gap-1.5 leading-none">
-                Fitness
-                <span className="site-navbar__ai-badge text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                  AI
-                </span>
+              <span className="font-extrabold text-lg tracking-tight text-slate-900 flex items-center leading-none">
+                {BRAND.name}
               </span>
-              <span className="text-[10px] text-slate-500 tracking-wider uppercase font-medium mt-0.5 hidden sm:block">
-                Connected Health Intelligence
+              <span className="text-xs text-slate-500 tracking-wider uppercase font-medium mt-0.5 hidden sm:block">
+                {BRAND.tagline}
               </span>
             </div>
           </a>
@@ -87,7 +115,7 @@ export default function Navbar({ onOpenAuth }) {
                 key={link.name}
                 href={link.href}
                 onClick={(e) => handleLinkClick(e, link.href)}
-                aria-current={activeSection === link.href.slice(1) ? 'page' : undefined}
+                aria-current={link.href.startsWith('/') ? (pathname.startsWith(link.href) ? 'page' : undefined) : (activeSection === link.href.slice(1) ? 'page' : undefined)}
                 className="site-nav-link px-3 py-1 text-xs lg:text-sm font-medium rounded-full transition-all duration-200"
               >
                 {link.name}
@@ -143,7 +171,7 @@ export default function Navbar({ onOpenAuth }) {
                   key={link.name}
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
-                  aria-current={activeSection === link.href.slice(1) ? 'page' : undefined}
+                  aria-current={link.href.startsWith('/') ? (pathname.startsWith(link.href) ? 'page' : undefined) : (activeSection === link.href.slice(1) ? 'page' : undefined)}
                   className="site-navbar__mobile-link px-3 py-2 text-sm font-medium rounded-xl transition-colors"
                 >
                   {link.name}

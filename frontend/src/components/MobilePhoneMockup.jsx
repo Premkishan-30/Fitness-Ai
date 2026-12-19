@@ -17,7 +17,7 @@ function PhoneScreen({ feature, index, reducedMotion }) {
     exit={{ opacity: 0, y: reducedMotion ? 0 : -16 }}
     transition={transition}
   >
-    <div className="mobile-phone__top"><span className="mobile-phone__brand"><span>F</span> FITNESS AI</span><span className="mobile-phone__time">09:41</span><Waves size={14} /></div>
+    <div className="mobile-phone__top"><span className="mobile-phone__brand"><span>F</span> FitnessAI</span><span className="mobile-phone__time">09:41</span><Waves size={14} /></div>
     <div className="mobile-phone__welcome"><span>GOOD MORNING</span><strong>{feature.label.toLowerCase()}</strong></div>
     <div className="mobile-phone__hero-card">
       <div className="mobile-phone__hero-icon"><Icon size={20} /></div>

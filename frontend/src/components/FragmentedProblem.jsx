@@ -12,10 +12,6 @@ import {
   UserRound,
   Watch,
 } from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const HEALTH_SOURCES = [
   {
@@ -135,7 +131,6 @@ function positionOrbit(network, nodeRefs, lineRefs, elapsedMs) {
 }
 
 export default function FragmentedProblem() {
-  const sectionRef = useRef(null);
   const networkRef = useRef(null);
   const nodeRefs = useRef(new Map());
   const lineRefs = useRef(new Map());
@@ -213,61 +208,16 @@ export default function FragmentedProblem() {
     };
   }, [isInView, isMobile, prefersReducedMotion]);
 
-  useEffect(() => {
-    const network = networkRef.current;
-    if (prefersReducedMotion || !network) return undefined;
-
-    const ctx = gsap.context(() => {
-      const nodes = gsap.utils.toArray('.health-network-node', network);
-      const lines = gsap.utils.toArray('.health-network-line', network);
-
-      gsap.fromTo(nodes,
-        { autoAlpha: 0 },
-        {
-          autoAlpha: 1,
-          stagger: 0.055,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: network,
-            start: 'top 78%',
-            end: 'center 42%',
-            scrub: 0.75,
-            invalidateOnRefresh: true,
-          },
-        }
-      );
-
-      gsap.fromTo(lines,
-        { autoAlpha: 0.08 },
-        {
-          autoAlpha: 0.76,
-          stagger: 0.045,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: network,
-            start: 'top 76%',
-            end: 'center 38%',
-            scrub: 0.9,
-            invalidateOnRefresh: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [prefersReducedMotion]);
-
   return (
     <section
       id="platform"
-      ref={sectionRef}
       className={`health-network-section relative w-full border-b border-slate-200/80 bg-primary-tint text-dark${isInView ? ' is-in-view' : ''}`}
     >
       <div className="health-network-content">
         <header className="health-network-heading">
           <span className="health-network-kicker"><HeartPulse className="h-4 w-4" /> THE FRAGMENTED HEALTH PROBLEM</span>
           <h2>Right now, your health lives in <span>nine places that don’t talk to each other.</span></h2>
-          <p>Each source sees one part of you. Fitness connects the signals so your health makes more sense together.</p>
+          <p>Sleep, movement, notes, and report values each show a different part of the day. This preview brings those sample views into one place.</p>
         </header>
 
         <div className="health-network-orbit" ref={networkRef}>
@@ -297,12 +247,12 @@ export default function FragmentedProblem() {
             })}
           </svg>
 
-          <div className="health-network-hub" aria-label="Fitness intelligence hub">
+          <div className="health-network-hub" aria-label="FitnessAI intelligence hub">
             <div className="health-network-hub__orbit health-network-hub__orbit--outer" />
             <div className="health-network-hub__orbit health-network-hub__orbit--inner" />
             <span className="health-network-hub__icon"><Sparkles className="h-6 w-6" /></span>
-            <strong>FITNESS</strong>
-            <small>HEALTH INTELLIGENCE</small>
+            <strong>FITNESSAI</strong>
+            <small>CONNECTED HEALTH</small>
           </div>
 
           {HEALTH_SOURCES.map((source) => {
@@ -317,7 +267,6 @@ export default function FragmentedProblem() {
                   else nodeRefs.current.delete(source.id);
                 }}
                 type="button"
-                aria-label={`${source.category}: ${source.name}`}
                 aria-pressed={isActive}
                 aria-describedby={`health-network-tooltip-${source.id}`}
                 onMouseEnter={() => setActiveSourceId(source.id)}
@@ -355,7 +304,7 @@ export default function FragmentedProblem() {
 
         <p className="health-network-conclusion">
           <span>ONE CONNECTED PICTURE</span>
-          Fitness brings your health information together—so the whole story is easier to see.
+          This preview places sample health information together, so an overview is easier to explore.
         </p>
       </div>
     </section>

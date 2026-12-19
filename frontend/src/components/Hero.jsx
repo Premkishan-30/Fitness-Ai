@@ -1,27 +1,19 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Activity, ArrowRight, Check, ChevronRight, CircleHelp, Heart, ShieldCheck, Sparkles, Watch, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Activity, ArrowRight, Check, ChevronRight, CircleHelp, Heart, ShieldCheck, Watch, X, Moon, Footprints, HeartPulse } from 'lucide-react';
+import Modal from './Modal';
 import './Hero.css';
 
 const DEVICE_OPTIONS = ['Apple Watch', 'Garmin', 'Fitbit', 'Oura', 'Wear OS'];
-const HeroDeviceCarousel = lazy(() => import('./HeroDeviceCarousel'));
 
-function ConnectionModal({ onClose }) {
+export function ConnectionModal({ isOpen = true, onClose }) {
   const [selectedDevice, setSelectedDevice] = useState('');
   const [pairingState, setPairingState] = useState('idle');
   const [status, setStatus] = useState('Select a device to preview the demo.');
   const timer = useRef(null);
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.clearTimeout(timer.current);
-    };
-  }, [onClose]);
+  useEffect(() => () => {
+    window.clearTimeout(timer.current);
+  }, []);
 
   const startDemo = () => {
     if (!selectedDevice || pairingState === 'scanning') return;
@@ -34,16 +26,14 @@ function ConnectionModal({ onClose }) {
   };
 
   return (
-    <div className="device-modal-backdrop" data-lenis-prevent onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <section
-        className="device-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="device-modal-title"
-        aria-describedby="device-modal-description"
-      >
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="device-modal-title"
+      describedBy="device-modal-description"
+      backdropClassName="device-modal-backdrop"
+      dialogClassName="device-modal"
+    >
         <button className="device-modal__close" type="button" onClick={onClose} aria-label="Close device connection demo">
           <X size={19} />
         </button>
@@ -89,59 +79,36 @@ function ConnectionModal({ onClose }) {
           </button>
         </div>
         <span className="device-modal__disclaimer">DEMO ONLY · NO DEVICE CONNECTED · NO DATA SHARED</span>
-      </section>
-    </div>
+    </Modal>
   );
 }
 
 export default function Hero({ onOpenAuth }) {
-  const [isConnectionOpen, setIsConnectionOpen] = useState(false);
-  const heroRef = useRef(null);
-
   return (
-    <section className="watch-experience" id="rail" ref={heroRef}>
-      <div className="watch-console">
-        <div className="watch-story">
-          <div className="watch-story__eyebrow">
-            <span className="watch-story__pulse" />
-            <Sparkles size={15} />
-            <span>YOUR PERSONAL HEALTH INTELLIGENCE</span>
+    <section className="watch-experience redesign-hero" id="home">
+      <div className="redesign-hero__inner">
+        <div className="redesign-hero__story">
+          <div className="redesign-hero__eyebrow"><span /> Health, in context</div>
+          <h1>Make sense of <em>your whole health.</em></h1>
+          <p>Sleep, movement, recovery, and the notes that matter—together in one clear daily view.</p>
+          <div className="redesign-hero__actions">
+            <button type="button" className="redesign-button" onClick={() => onOpenAuth('signup')}>Explore FitnessAI <ArrowRight size={17} /></button>
+            <button type="button" className="redesign-text-button" onClick={() => document.getElementById('showcase')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>See the product <ChevronRight size={17} /></button>
           </div>
-          <h1 className="watch-story__title">
-            <span className="watch-story__title-line"><span className="watch-story__title-line-inner">Every device.</span></span>
-            <span className="watch-story__title-line"><span className="watch-story__title-line-inner">One health picture.</span></span>
-          </h1>
-          <p className="watch-story__description">
-            Watches, phones, rings, and tablets, understood together by one AI.
-          </p>
-          <div className="watch-story__actions">
-            <button type="button" className="watch-story__primary" onClick={() => onOpenAuth('signup')}>
-              Get Started <ArrowRight size={16} />
-            </button>
-            <button type="button" className="watch-story__secondary" onClick={() => setIsConnectionOpen(true)}>
-              See how it works <ChevronRight size={16} />
-            </button>
-          </div>
-          <div className="watch-story__trust">
-            <span><ShieldCheck size={15} /> Private by design</span>
-            <i />
-            <span><Activity size={15} /> Your health, in context</span>
-          </div>
-          <div className="watch-story__feature">
-            <span>01 / HEALTH OVERVIEW</span>
-            <p>Bring sleep, recovery, and activity together in one clear health snapshot.</p>
-          </div>
+          <div className="redesign-hero__note"><ShieldCheck size={16} /><span>A product preview built around illustrative sample data.</span></div>
         </div>
-        <div className="watch-product">
-          <Suspense fallback={<div className="device-stage__fallback" role="img" aria-label="Loading device carousel" />}>
-            <HeroDeviceCarousel heroRef={heroRef} />
-          </Suspense>
+        <div className="redesign-dashboard" aria-label="Illustrative FitnessAI health dashboard preview">
+          <div className="redesign-dashboard__bar"><span className="redesign-dashboard__brand"><i><Activity size={15} /></i> FitnessAI</span><span>DAILY OVERVIEW <b>PREVIEW</b></span></div>
+          <div className="redesign-dashboard__heading"><div><small>MONDAY, 24 JUNE</small><h2>Your health today</h2></div><div className="redesign-dashboard__avatar">A</div></div>
+          <div className="redesign-dashboard__score"><div><small>READINESS</small><strong>82</strong><span>Illustrative score</span></div><div className="redesign-dashboard__chart"><svg viewBox="0 0 480 150" role="img" aria-label="Illustrative weekly trend"><path d="M0 112 C38 108 38 79 78 87 S130 111 166 73 218 80 253 61 310 75 345 43 407 62 480 22"/><path className="redesign-dashboard__chart-fill" d="M0 112 C38 108 38 79 78 87 S130 111 166 73 218 80 253 61 310 75 345 43 407 62 480 22 L480 150 L0 150Z"/></svg><div><span>Last 7 days</span><b>Sample trend</b></div></div></div>
+          <div className="redesign-dashboard__metrics">
+            <div><i><Moon size={17} /></i><span>Sleep</span><strong>7h 42m</strong><small>Example value</small></div>
+            <div><i><HeartPulse size={17} /></i><span>Recovery</span><strong>78%</strong><small>Example value</small></div>
+            <div><i><Footprints size={17} /></i><span>Movement</span><strong>8,240</strong><small>Example value</small></div>
+          </div>
+          <div className="redesign-dashboard__footer"><span><i /> Sample data</span><span>See how signals fit together <ArrowRight size={14} /></span></div>
         </div>
       </div>
-      {isConnectionOpen && createPortal(
-        <ConnectionModal onClose={() => setIsConnectionOpen(false)} />,
-        document.body,
-      )}
     </section>
   );
 }
