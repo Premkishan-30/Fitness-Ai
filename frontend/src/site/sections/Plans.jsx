@@ -7,7 +7,7 @@ const PLANS = [
 
 export default function Plans({ onOpenApp }) {
   return (
-    <section className="fx-section fx-light" id="plans" aria-labelledby="fx-plans-title">
+    <section className="fx-section fx-light fx-wash-royal" id="plans" aria-labelledby="fx-plans-title">
       <div className="fx-wrap">
         <header className="fx-head">
           <h2 id="fx-plans-title">Start simple. Go deeper when you’re ready.</h2>

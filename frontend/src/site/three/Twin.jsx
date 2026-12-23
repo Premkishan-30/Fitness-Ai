@@ -1,203 +1,247 @@
-/* eslint-disable react-hooks/immutability -- three.js uniforms are animated in place */
-import { useEffect, useMemo, useRef } from 'react';
+/* eslint-disable react-hooks/immutability -- shader uniforms are animated in place */
+import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import {
-  AdditiveBlending, CatmullRomCurve3, Color, LessEqualDepth, ShaderMaterial, TubeGeometry, Vector3, Vector4,
-} from 'three';
+import { AdditiveBlending, BufferAttribute, Color, MeshStandardMaterial, ShaderMaterial, Vector4 } from 'three';
 import { makeGeometry, useModel } from './models.js';
-import { MARKERS, SIGNAL_COLORS } from './signals.js';
+import RegionGlows from './RegionGlows.jsx';
 
-const vertex = /* glsl */`
-  varying vec3 vNormal;
-  varying vec3 vView;
-  varying vec3 vObject;
-  void main() {
-    vec4 view = modelViewMatrix * vec4(position, 1.0);
-    vObject = position;
-    vView = view.xyz;
-    vNormal = normalize(normalMatrix * normal);
-    gl_Position = projectionMatrix * view;
-  }
-`;
+const SKIN = new Color('#c98f6f');
+const SKIN_SHADE = new Color('#b97c5e');
+const HAIR = new Color('#2a1a11');
+const LIPS = new Color('#a5584f');
+const BROW = new Color('#2f1e14');
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const hash = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
 
-const fragment = /* glsl */`
-  uniform float uTime;
-  uniform float uPresence;
-  uniform vec4 uSignals; // sleep, recovery, nutrition, activity
-  varying vec3 vNormal;
-  varying vec3 vView;
-  varying vec3 vObject;
+/** Where the hair grows: above a hairline that sits high at the brow and low at the nape. */
+const hairline = (x, z) => 0.935 - 0.14 * smooth(0.12, -0.02, z) - 0.03 * smooth(0.06, 0.1, Math.abs(x)) * smooth(0.0, 0.1, z);
+const inHair = (x, y, z) => y > hairline(x, z) && !(Math.abs(x) > 0.075 && y < 0.9) && y < 1.01 && Math.abs(x) < 0.14 && z > -0.14 && z < 0.2;
 
-  float region(vec3 center, vec3 radius) {
-    vec3 d = (vObject - center) / radius;
-    return 1.0 - smoothstep(0.35, 1.0, length(d));
-  }
-
-  void main() {
-    vec3 n = normalize(vNormal);
-    vec3 v = normalize(-vView);
-    float facing = max(dot(n, v), 0.0);
-    float rim = pow(1.0 - facing, 2.0);
-    vec3 key = normalize(vec3(0.5, 0.6, 0.7));
-    float diffuse = max(dot(n, key), 0.0);
-    float spec = pow(max(dot(reflect(-key, n), v), 0.0), 30.0);
-
-    vec3 color = vec3(0.025, 0.075, 0.27) + vec3(0.08, 0.22, 0.55) * diffuse;
-    color += vec3(0.32, 0.74, 1.0) * rim;
-    color += vec3(0.9, 0.97, 1.0) * spec * 0.55;
-
-    float sleep = region(vec3(0.0, 0.84, 0.02), vec3(0.2, 0.24, 0.24)) + 0.35 * region(vec3(0.0, 0.6, 0.0), vec3(0.3, 0.2, 0.3));
-    float heart = region(vec3(0.03, 0.45, 0.08), vec3(0.24, 0.2, 0.26));
-    float muscle = region(vec3(0.0, -0.2, 0.02), vec3(0.4, 0.3, 0.3)) + region(vec3(0.24, 0.52, 0.0), vec3(0.18, 0.14, 0.2)) + region(vec3(-0.24, 0.52, 0.0), vec3(0.18, 0.14, 0.2));
-    float gut = region(vec3(0.0, 0.18, 0.08), vec3(0.22, 0.2, 0.26));
-    float limbs = (1.0 - smoothstep(-0.2, 0.12, vObject.y)) + smoothstep(0.22, 0.4, abs(vObject.x));
-
-    float breathe = 0.82 + 0.18 * sin(uTime * 1.6);
-    color += vec3(0.35, 0.45, 1.0) * sleep * uSignals.x * breathe;
-    color += vec3(0.1, 0.95, 0.85) * clamp(heart + muscle * 0.6, 0.0, 1.0) * uSignals.y * 0.75;
-    color += vec3(1.0, 0.68, 0.3) * gut * uSignals.z * breathe * 0.75;
-    float sweep = 0.5 + 0.5 * sin((vObject.y * 9.0) - uTime * 3.2);
-    color += vec3(0.25, 0.75, 1.0) * clamp(limbs, 0.0, 1.0) * uSignals.w * (0.18 + 0.4 * pow(sweep, 6.0));
-
-    // Fine scan contour, barely there.
-    color += vec3(0.3, 0.7, 1.0) * pow(0.5 + 0.5 * sin(vObject.y * 190.0), 12.0) * 0.07;
-
-    float alpha = 0.34 + rim * 0.6 + spec * 0.3 + diffuse * 0.12;
-    // Materialise from the feet upward.
-    float line = mix(-1.08, 1.08, uPresence);
-    float shown = 1.0 - smoothstep(line - 0.08, line, vObject.y);
-    color += vec3(0.6, 0.95, 1.0) * (1.0 - smoothstep(0.0, 0.05, abs(vObject.y - line))) * step(uPresence, 0.98);
-    gl_FragColor = vec4(color, clamp(alpha, 0.0, 0.95) * shown * smoothstep(0.0, 0.15, uPresence));
-    #include <colorspace_fragment>
-  }
-`;
-
-const pathVertex = /* glsl */`
-  varying float vAlong;
-  void main() {
-    vAlong = uv.x;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const pathFragment = /* glsl */`
-  uniform float uTime;
-  uniform float uLevel;
-  uniform float uPresence;
-  uniform vec3 uColor;
-  varying float vAlong;
-  void main() {
-    float pulse = pow(0.5 + 0.5 * cos((vAlong - uTime * 0.45) * 12.566), 14.0);
-    gl_FragColor = vec4(mix(uColor, vec3(1.0), pulse * 0.6), (0.12 + uLevel * 0.25 + pulse * (0.2 + uLevel * 0.6)) * smoothstep(0.7, 1.0, uPresence));
-    #include <colorspace_fragment>
-  }
-`;
-
-/** Centre of one leg in a horizontal slice of the mesh, so pathways stay inside it. */
-function legCentre(position, y) {
-  let x = 0;
-  let z = 0;
-  let n = 0;
+/** Skin, shorts, lips and brows as vertex colours on the one body mesh. */
+function paint(position) {
+  const colors = new Float32Array(position.length);
   for (let i = 0; i < position.length; i += 3) {
-    if (Math.abs(position[i + 1] - y) < 0.025 && position[i] > 0.005 && position[i] < 0.34) {
-      x += position[i];
-      z += position[i + 2];
-      n += 1;
-    }
+    const x = position[i];
+    const y = position[i + 1];
+    const z = position[i + 2];
+    const c = SKIN.clone().lerp(SKIN_SHADE, hash(Math.round(x * 90), Math.round(y * 90), Math.round(z * 90)) * 0.5);
+    // Shorts: hips to mid thigh, never on the arms.
+    if (y > 0.775 && y < 0.8 && z > 0.15 && Math.abs(x) < 0.04) c.lerp(LIPS, 0.45);
+    if (y > 0.885 && y < 0.905 && z > 0.14 && Math.abs(x) > 0.015 && Math.abs(x) < 0.065) c.lerp(BROW, 0.55);
+    if (inHair(x, y, z)) c.copy(HAIR);
+    colors[i] = c.r; colors[i + 1] = c.g; colors[i + 2] = c.b;
   }
-  return n ? new Vector3(x / n, y, z / n) : new Vector3(0.1, y, 0);
+  return colors;
 }
 
-function buildPaths({ parts, joints }) {
-  const v = (p) => new Vector3(...p);
-  const legs = [-0.06, -0.3, -0.48, -0.66, -0.9].map((y) => legCentre(parts.position, y));
-  const arm = [new Vector3(0.03, 0.5, 0.02), v(joints.shoulder), v(joints.elbow), v(joints.wrist)];
-  const leg = [new Vector3(0, 0.12, 0.01), ...legs];
-  const mirror = (points) => points.map((p) => new Vector3(-p.x, p.y, p.z));
-  const spine = [[0, 0.82, 0.02], [0, 0.66, -0.01], [0, 0.45, 0], [0, 0.22, 0.01], [0, 0.08, 0.01]].map(v);
-  return [
-    { points: spine, signal: 'spine' },
-    { points: arm, signal: 'activity' }, { points: mirror(arm), signal: 'activity' },
-    { points: leg, signal: 'activity' }, { points: mirror(leg), signal: 'activity' },
-  ].map(({ points, signal }) => ({
-    signal,
-    geometry: new TubeGeometry(new CatmullRomCurve3(points), 80, 0.0055, 6, false),
-  }));
+/** A shell over the scalp, pushed a little off the skin so it reads as hair rather than paint. */
+function makeHair(position, index, normals) {
+  const kept = [];
+  for (let t = 0; t < index.length; t += 3) {
+    const ok = [0, 1, 2].every((k) => {
+      const v = index[t + k] * 3;
+      return inHair(position[v], position[v + 1], position[v + 2]);
+    });
+    if (ok) kept.push(index[t], index[t + 1], index[t + 2]);
+  }
+  const out = new Float32Array(position.length);
+  const colors = new Float32Array(position.length);
+  for (let i = 0; i < position.length; i += 3) {
+    const lift = 0.012 + smooth(0.95, 1.0, position[i + 1]) * 0.016 + hash(Math.round(position[i] * 60), Math.round(position[i + 1] * 60), 1) * 0.004;
+    out[i] = position[i] + normals[i] * lift;
+    out[i + 1] = position[i + 1] + normals[i + 1] * lift;
+    out[i + 2] = position[i + 2] + normals[i + 2] * lift;
+    const shade = 0.7 + hash(Math.round(position[i] * 140), Math.round(position[i + 1] * 140), 3) * 0.6;
+    colors[i] = HAIR.r * shade; colors[i + 1] = HAIR.g * shade; colors[i + 2] = HAIR.b * shade;
+  }
+  const geometry = makeGeometry(out, new Uint16Array(kept));
+  geometry.setAttribute('color', new BufferAttribute(colors, 3));
+  return geometry;
 }
 
-/** `state` is a ref: { presence 0..1, signals: [sleep, recovery, nutrition, activity] }. */
+/**
+ * Shared GLSL for both body layers. `bulge` is the athletic physique (pecs, shoulders, arms, abs, back, glutes,
+ * quads, calves) as smooth swellings along the surface normal; `growth` is how far the muscle layer has
+ * spread over this point (it starts at the core and travels outward, broken up by noise so the front is organic).
+ */
+const shared = /* glsl */`
+  uniform float uMuscle;
+  uniform float uBreath;
+  float swell(vec3 p, vec3 c, vec3 r, float s) { vec3 d = (p - c) / r; return s * exp(-dot(d, d) * 1.6); }
+  float bulge(vec3 q) {
+    vec3 p = vec3(abs(q.x), q.y, q.z);
+    float b = 0.0;
+    b += swell(p, vec3(0.085, 0.5, 0.1), vec3(0.1, 0.065, 0.06), 0.034);   // pectorals
+    b += swell(p, vec3(0.22, 0.57, 0.0), vec3(0.075, 0.08, 0.09), 0.03);    // deltoids
+    b += swell(p, vec3(0.3, 0.45, 0.05), vec3(0.09, 0.07, 0.09), 0.026);   // upper arm
+    b += swell(p, vec3(0.46, 0.27, 0.2), vec3(0.08, 0.07, 0.08), 0.018);   // forearm
+    b += swell(p, vec3(0.0, 0.3, 0.105), vec3(0.075, 0.2, 0.05), 0.02) * (0.82 + 0.18 * cos(q.y * 46.0)); // abdominals
+    b += swell(p, vec3(0.1, 0.52, -0.09), vec3(0.17, 0.13, 0.06), 0.024);  // lats and back
+    b += swell(p, vec3(0.07, 0.69, -0.03), vec3(0.08, 0.04, 0.06), 0.02);  // trapezius
+    b += swell(p, vec3(0.075, -0.1, -0.075), vec3(0.085, 0.085, 0.07), 0.03); // glutes
+    b += swell(p, vec3(0.105, -0.4, 0.06), vec3(0.075, 0.22, 0.075), 0.03);  // quadriceps
+    b += swell(p, vec3(0.1, -0.4, -0.05), vec3(0.07, 0.2, 0.06), 0.02);     // hamstrings
+    b += swell(p, vec3(0.1, -0.78, -0.035), vec3(0.055, 0.14, 0.055), 0.024); // calves
+    return b;
+  }
+  float growth(vec3 p) {
+    float n = sin(p.x * 17.0 + p.y * 13.0) * sin(p.y * 19.0 + p.z * 11.0) * 0.5 + 0.5;
+    float d = length(vec2(p.x * 0.9, (p.y - 0.25) * 0.55)) + n * 0.22;
+    return clamp((uMuscle * 2.2 - d * 1.6) / 0.4, 0.0, 1.0);
+  }
+  float surface(vec3 p) {
+    float chest = smoothstep(0.1, 0.35, p.y) * (1.0 - smoothstep(0.5, 0.62, p.y)) * step(0.0, p.z);
+    return bulge(p) * 1.3 * growth(p) + uBreath * 0.006 * chest;
+  }
+`;
+
+/** The body: skin with a muscle layer underneath it that grows in, and an extra term for the active region's light. */
+function makeSkin(glow, uniforms) {
+  const material = new MeshStandardMaterial({ vertexColors: true, roughness: 0.58, metalness: 0, envMapIntensity: 0.9, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms, { uGlow: { value: glow } });
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+varying vec3 vObj;
+varying float vGrow;
+varying float vBulge;
+${shared}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vObj = position;
+        vGrow = growth(position);
+        vBulge = bulge(position);
+        transformed += normal * surface(position);`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform vec4 uGlow;
+        uniform float uSkin;
+        varying vec3 vObj;
+        varying float vGrow;
+        varying float vBulge;
+        float region(vec3 c, vec3 r) { return 1.0 - smoothstep(0.3, 1.0, length((vObj - c) / r)); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (vGrow < 0.02) discard;
+        // Muscle layer: cool blue-white tissue with fibres running along the limbs and torso, never flesh-coloured.
+        float fibre = abs(sin((vObj.y * 0.9 + vObj.x * 0.55) * 170.0 + sin(vObj.z * 45.0 + vObj.x * 20.0) * 3.0));
+        vec3 muscle = mix(vec3(0.2, 0.4, 0.92), vec3(0.8, 0.9, 1.0), clamp(pow(fibre, 3.0) * 0.6 + vBulge * 10.0, 0.0, 1.0));
+        float pore = fract(sin(dot(floor(vObj * 420.0), vec3(12.9, 78.2, 37.7))) * 43758.5);
+        float trunks = smoothstep(-0.405, -0.399, vObj.y) * (1.0 - smoothstep(0.034, 0.04, vObj.y)) * (1.0 - smoothstep(0.28, 0.3, abs(vObj.x)));
+        vec3 skinTone = diffuseColor.rgb * (0.92 + vBulge * 2.2) * (0.96 + 0.08 * pore);
+        skinTone = mix(skinTone, vec3(0.02, 0.035, 0.11) * (0.9 + 0.2 * pore), trunks);
+        diffuseColor.rgb = mix(muscle, skinTone, uSkin);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.9, smoothstep(-0.405, -0.399, vObj.y) * (1.0 - smoothstep(0.034, 0.04, vObj.y)) * (1.0 - smoothstep(0.28, 0.3, abs(vObj.x))));`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float graze = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);
+        totalEmissiveRadiance += vec3(0.42, 0.1, 0.06) * graze * 0.35 * uSkin; // warm light scattering at the edges
+        float front = smoothstep(0.0, 0.08, vGrow) * (1.0 - smoothstep(0.08, 0.4, vGrow));
+        totalEmissiveRadiance += (vec3(0.3, 0.58, 1.0) * front * 1.3 + vec3(0.12, 0.3, 0.85) * 0.5) * (1.0 - uSkin);
+        float rb = region(vec3(0.0, 0.92, -0.02), vec3(0.14, 0.11, 0.14));
+        float rh = region(vec3(0.04, 0.47, 0.08), vec3(0.2, 0.16, 0.2));
+        float rg = region(vec3(0.0, 0.2, 0.08), vec3(0.22, 0.17, 0.22));
+        float rl = 1.0 - smoothstep(-0.12, 0.05, vObj.y);
+        totalEmissiveRadiance += vec3(0.38, 0.5, 1.0) * rb * uGlow.x * 0.55
+          + vec3(0.3, 0.6, 1.0) * rh * uGlow.y * 0.5
+          + vec3(0.36, 0.55, 1.0) * rg * uGlow.z * 0.5
+          + vec3(0.4, 0.7, 1.0) * rl * uGlow.w * 0.4;`);
+  };
+  return material;
+}
+
+/** The first stage: the same body as a scanned wireframe with a pulse of light travelling along it. */
+function makeWire(uniforms) {
+  return new ShaderMaterial({
+    uniforms: { ...uniforms, uTime: { value: 0 }, uWire: { value: 0 } },
+    vertexShader: /* glsl */`
+      varying vec3 vObj;
+      varying float vGrow;
+      ${shared}
+      void main() {
+        vObj = position;
+        vGrow = growth(position);
+        vec3 p = position + normal * (surface(position) + 0.002);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform float uTime;
+      uniform float uWire;
+      uniform float uSkin;
+      varying vec3 vObj;
+      varying float vGrow;
+      void main() {
+        float line = mix(-1.1, 1.1, uWire);
+        float shown = 1.0 - smoothstep(line - 0.07, line, vObj.y); // drawn upward from the feet
+        float flow = pow(0.5 + 0.5 * sin(vObj.y * 7.0 - uTime * 1.3 + vObj.x * 3.0), 3.0);
+        float edge = smoothstep(line - 0.12, line - 0.02, vObj.y) * (1.0 - smoothstep(line - 0.02, line, vObj.y));
+        float a = shown * (0.2 + 0.5 * flow + edge * 0.8) * (1.0 - uSkin) * (1.0 - 0.8 * vGrow);
+        gl_FragColor = vec4(mix(vec3(0.3, 0.62, 1.0), vec3(0.92, 0.97, 1.0), flow + edge), a);
+        #include <colorspace_fragment>
+      }
+    `,
+    wireframe: true,
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+  });
+}
+
+/** Eyes: a white ball with a dark iris, set into the sockets. */
+function Eyes() {
+  return [-1, 1].map((side) => (
+    <group key={side} position={[side * 0.036, 0.884, 0.14]}>
+      <mesh scale={[1, 0.82, 1]}><sphereGeometry args={[0.0125, 24, 16]} /><meshStandardMaterial color="#f4f1ee" roughness={0.25} /></mesh>
+      <mesh position={[0, 0, 0.0095]}><sphereGeometry args={[0.0068, 20, 14]} /><meshStandardMaterial color="#3a2a1c" roughness={0.15} /></mesh>
+      <mesh position={[0, 0, 0.0128]}><sphereGeometry args={[0.0032, 12, 10]} /><meshBasicMaterial color="#05060a" /></mesh>
+    </group>
+  ));
+}
+
+/**
+ * The stand-in body (CC0 MakeHuman mesh) in three stages driven by scroll through `state`:
+ * { presence 0..1, wire, muscle, skin: each 0..1, levels: [brain, heart, digestive, activity] }.
+ * wire: a scan mesh draws up the body; muscle: the muscle layer grows over it from the core outward;
+ * skin: the finished body (skin, hair, shorts) takes over. Reverse scrolling plays it backwards.
+ * Replaced by a supplied layered humanoid when public/models/humanoid.glb exists (see Humanoid.jsx).
+ */
 export default function Twin({ state }) {
   const model = useModel('human');
-  const geometry = useMemo(() => makeGeometry(model.parts.position, model.parts.index), [model]);
-  const paths = useMemo(() => buildPaths(model), [model]);
-  const markers = useRef([]);
+  const { body, hair } = useMemo(() => {
+    const geometry = makeGeometry(model.parts.position, model.parts.index);
+    geometry.setAttribute('color', new BufferAttribute(paint(model.parts.position), 3));
+    return { body: geometry, hair: makeHair(model.parts.position, model.parts.index, geometry.attributes.normal.array) };
+  }, [model]);
 
-  const materials = useMemo(() => {
-    const uniforms = { uTime: { value: 0 }, uPresence: { value: 0 }, uSignals: { value: new Vector4() } };
-    const skin = new ShaderMaterial({
-      uniforms, vertexShader: vertex, fragmentShader: fragment, transparent: true, depthWrite: false, depthFunc: LessEqualDepth,
-    });
-    const path = () => new ShaderMaterial({
-      uniforms: {
-        uTime: uniforms.uTime, uPresence: uniforms.uPresence, uLevel: { value: 0 }, uColor: { value: new Color('#3aa8f0') },
-      },
-      vertexShader: pathVertex,
-      fragmentShader: pathFragment,
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-      blending: AdditiveBlending,
-    });
-    return { uniforms, skin, spine: path(), activity: path() };
-  }, []);
+  const glow = useMemo(() => new Vector4(), []);
+  const uniforms = useMemo(() => ({ uMuscle: { value: 0 }, uSkin: { value: 0 }, uBreath: { value: 0 } }), []);
+  const skin = useMemo(() => makeSkin(glow, uniforms), [glow, uniforms]);
+  const wire = useMemo(() => makeWire(uniforms), [uniforms]);
+  const hairMaterial = useMemo(() => new MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, transparent: false }), []);
 
-  useEffect(() => () => {
-    geometry.dispose();
-    paths.forEach((p) => p.geometry.dispose());
-  }, [geometry, paths]);
+  useEffect(() => () => { body.dispose(); hair.dispose(); skin.dispose(); wire.dispose(); hairMaterial.dispose(); }, [body, hair, skin, wire, hairMaterial]);
 
-  useFrame(({ clock }, delta) => {
-    const { uniforms } = materials;
-    const { presence, signals } = state.current;
-    const ease = 1 - Math.exp(-delta * 4);
-    uniforms.uTime.value = clock.elapsedTime;
-    uniforms.uPresence.value = presence;
-    const s = uniforms.uSignals.value;
-    s.set(
-      s.x + (signals[0] - s.x) * ease,
-      s.y + (signals[1] - s.y) * ease,
-      s.z + (signals[2] - s.z) * ease,
-      s.w + (signals[3] - s.w) * ease,
-    );
-    materials.activity.uniforms.uLevel.value = s.w;
-    materials.spine.uniforms.uLevel.value = Math.max(s.x, s.y, s.z);
-    markers.current.forEach((marker, i) => {
-      if (!marker) return;
-      const level = s.getComponent(i);
-      const beat = 1 + 0.18 * Math.sin(clock.elapsedTime * 2.4 + i);
-      marker.scale.setScalar(Math.max(0.001, presence > 0.9 ? (0.55 + level * 0.85) * beat : 0));
-    });
+  useFrame(({ clock }) => {
+    const { presence, levels, wire: w, muscle, skin: s } = state.current;
+    glow.set(levels[0], levels[1], levels[2], levels[3]);
+    uniforms.uMuscle.value = muscle;
+    uniforms.uSkin.value = s;
+    uniforms.uBreath.value = Math.sin(clock.elapsedTime * 1.3);
+    wire.uniforms.uTime.value = clock.elapsedTime;
+    wire.uniforms.uWire.value = w;
+    const fade = presence < 0.999;
+    [[skin, fade], [hairMaterial, fade || s < 0.999]].forEach(([m, on]) => { if (m.transparent !== on) { m.transparent = on; m.needsUpdate = true; } });
+    skin.opacity = presence;
+    hairMaterial.opacity = s * presence;
+    hairMaterial.visible = s > 0.01;
   });
 
   return (
     <group>
-      <mesh geometry={geometry} renderOrder={1}>
-        <meshBasicMaterial colorWrite={false} transparent />
-      </mesh>
-      <mesh geometry={geometry} material={materials.skin} renderOrder={2} />
-      {paths.map((p) => <mesh key={p.geometry.uuid} geometry={p.geometry} material={materials[p.signal]} renderOrder={3} />)}
-      {Object.values(MARKERS).map((position, i) => (
-        <group key={SIGNAL_COLORS[i]} position={position} ref={(node) => { markers.current[i] = node; }} scale={0.001}>
-          <mesh renderOrder={6}>
-            <sphereGeometry args={[0.018, 16, 16]} />
-            <meshBasicMaterial color="#ffffff" transparent depthTest={false} />
-          </mesh>
-          <mesh renderOrder={6}>
-            <ringGeometry args={[0.036, 0.043, 48]} />
-            <meshBasicMaterial color={SIGNAL_COLORS[i]} transparent depthTest={false} />
-          </mesh>
-        </group>
-      ))}
+      <mesh geometry={body} material={skin} />
+      <mesh geometry={body} material={wire} renderOrder={3} />
+      <mesh geometry={hair} material={hairMaterial} renderOrder={2} />
+      <Eyes />
+      <RegionGlows state={state} />
     </group>
   );
 }

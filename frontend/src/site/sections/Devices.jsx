@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Check, RotateCcw } from 'lucide-react';
 import Stage from '../three/Stage.jsx';
 import { DEVICES } from '../content.js';
+import { useDeviceImages } from '../three/deviceImages.js';
 
 const ConnectScene = lazy(() => import('../three/ConnectScene.jsx'));
 
@@ -14,6 +15,7 @@ export default function Devices({ reduced }) {
   const [phase, setPhase] = useState('search');
   const [run, setRun] = useState(0);
   const [seen, setSeen] = useState(false);
+  const photos = useDeviceImages();
   const stage = useRef(null);
   const device = id === 'all' ? ALL : DEVICES.find((d) => d.id === id);
   const shown = reduced ? 'done' : phase;
@@ -45,7 +47,7 @@ export default function Devices({ reduced }) {
   };
 
   return (
-    <section className="fx-section fx-devices" id="devices" aria-labelledby="fx-devices-title">
+    <section className="fx-section fx-devices fx-wash-mist" id="devices" aria-labelledby="fx-devices-title">
       <div className="fx-wrap">
         <header className="fx-head">
           <h2 id="fx-devices-title">What you wear,<br />joined up.</h2>
@@ -82,7 +84,7 @@ export default function Devices({ reduced }) {
             <p className="fx-sr" role="status">{shown === 'done' ? `${device.name} simulation complete` : ''}</p>
           </div>
         </div>
-        <p className="fx-fine">A simulation with sample data. Nothing is connected to a real device or account. Fitbit and Google Fit also appear in the app preview. Device models are generic drawings, not the manufacturers’ designs.</p>
+        <p className="fx-fine">A simulation with sample data. Nothing is connected to a real device or account. Fitbit and Google Fit also appear in the app preview. {photos ? 'Product photographs are shown to illustrate each device and belong to their manufacturers.' : 'Device models are generic drawings, not the manufacturers\u2019 designs.'}</p>
       </div>
     </section>
   );

@@ -1,10 +1,12 @@
 /* eslint-disable react-hooks/immutability -- three.js objects are animated in place */
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { AdditiveBlending, CatmullRomCurve3, MathUtils, Vector3 } from 'three';
+import { useTexture } from '@react-three/drei';
+import { AdditiveBlending, CanvasTexture, CatmullRomCurve3, MathUtils, SRGBColorSpace, Vector3 } from 'three';
 import { Phone, SmartRing, StrapBand, Watch } from './Gadgets.jsx';
 import { screenTexture, syncScreen } from './screens.js';
 import { DEVICES } from '../content.js';
+import { DEVICE_HEIGHT, useDeviceImages } from './deviceImages.js';
 
 const { clamp, smoothstep } = MathUtils;
 const SYNC_SECONDS = 2.6;
@@ -12,14 +14,74 @@ const COLORS = { apple: '#8fa6ff', oura: '#6fe0ff', whoop: '#b9c8ff', garmin: '#
 const CORNERS = [[-1.55, 0.95], [1.55, 0.95], [-1.55, -0.95], [1.55, -0.95]];
 const ORIGIN = [0, 0, 0];
 
-function Model({ id }) {
+let shadowTexture;
+function softShadow() {
+  if (shadowTexture) return shadowTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 32;
+  const g = canvas.getContext('2d');
+  const grad = g.createRadialGradient(64, 16, 0, 64, 16, 64);
+  grad.addColorStop(0, 'rgba(0,0,0,0.55)');
+  grad.addColorStop(1, 'rgba(0,0,0,0)');
+  g.setTransform(1, 0, 0, 0.5, 0, 8);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 64);
+  shadowTexture = new CanvasTexture(canvas);
+  shadowTexture.colorSpace = SRGBColorSpace;
+  return shadowTexture;
+}
+
+let haloTexture;
+function softHalo() {
+  if (haloTexture) return haloTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const g = canvas.getContext('2d');
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, 'rgba(143,166,255,0.3)');
+  grad.addColorStop(1, 'rgba(143,166,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  haloTexture = new CanvasTexture(canvas);
+  haloTexture.colorSpace = SRGBColorSpace;
+  return haloTexture;
+}
+
+/** A real product photograph, kept at its own proportions, with a soft contact shadow. */
+function Photo({ id, url }) {
+  const map = useTexture(url);
+  map.colorSpace = SRGBColorSpace;
+  const h = DEVICE_HEIGHT[id];
+  const w = h * (map.image.width / map.image.height);
+  return (
+    <group>
+      <mesh position={[0, 0, -0.05]} scale={[w * 1.5, h * 1.4, 1]}>
+        <planeGeometry />
+        <meshBasicMaterial map={softHalo()} transparent depthWrite={false} />
+      </mesh>
+      <mesh position={[0, -h * 0.62, -0.02]} scale={[w * 0.95, h * 0.22, 1]}>
+        <planeGeometry />
+        <meshBasicMaterial map={softShadow()} transparent depthWrite={false} />
+      </mesh>
+      <mesh>
+        <planeGeometry args={[w, h]} />
+        <meshBasicMaterial map={map} transparent alphaTest={0.02} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+}
+
+function Model({ id, photo }) {
+  if (photo) return <Photo id={id} url={photo} />;
   if (id === 'oura') return <SmartRing />;
   if (id === 'whoop') return <StrapBand />;
   return <Watch round={id === 'garmin'} />;
 }
 
 /** One device, its link to the phone and the readings travelling along it. */
-function Link({ id, from, to, scale, phase, reduced }) {
+function Link({ id, from, to, scale, phase, reduced, photo }) {
   const device = useRef(null);
   const line = useRef(null);
   const packets = useRef([]);
@@ -33,7 +95,7 @@ function Link({ id, from, to, scale, phase, reduced }) {
     return new CatmullRomCurve3([a, mid, b]);
   }, [from, to]);
 
-  useFrame(({ clock, pointer }, delta) => {
+  useFrame(({ clock }, delta) => {
     const step = Math.min(delta, 0.05);
     age.current += step;
     if (since.current.phase !== phase) since.current = { phase, time: 0 };
@@ -46,9 +108,9 @@ function Link({ id, from, to, scale, phase, reduced }) {
     device.current.position.set(from[0] + outward * (1 - arrive) * 1.8, from[1] + Math.sin(time * 1.1 + from[0]) * 0.06, 0.25);
     device.current.scale.setScalar(scale * (0.6 + 0.4 * arrive));
     device.current.rotation.set(
-      (id === 'oura' ? 0.9 : -0.1) - (reduced ? 0 : pointer.y * 0.2),
-      (reduced ? 0.3 : 0.3 + Math.sin(time * 0.7 + from[1]) * 0.35 + pointer.x * 0.3) + (1 - arrive) * 3,
-      id === 'oura' ? time * 0.15 : 0.08,
+      photo ? -0.04 + Math.sin(time * 0.5 + from[0]) * 0.05 : (id === 'oura' ? 0.9 : -0.1) - (reduced ? 0 : Math.sin(time * 0.5 + from[0]) * 0.06),
+      photo ? (reduced ? 0 : Math.sin(time * 0.45 + from[1]) * 0.035) : (reduced ? 0.3 : 0.3 + Math.sin(time * 0.7 + from[1]) * 0.35) + (1 - arrive) * 3,
+      photo ? (reduced ? 0 : Math.sin(time * 0.4 + from[0]) * 0.025) : id === 'oura' ? time * 0.15 : 0.08,
     );
 
     const reach = phase === 'search' ? 0 : phase === 'found' ? smoothstep(since.current.time / 0.8, 0, 1) : 1;
@@ -74,7 +136,7 @@ function Link({ id, from, to, scale, phase, reduced }) {
 
   return (
     <group>
-      <group ref={device}><Model id={id} /></group>
+      <group ref={device}><Suspense fallback={null}><Model id={id} photo={photo} /></Suspense></group>
       <mesh ref={line}>
         <tubeGeometry args={[curve, 80, 0.012, 8]} />
         <meshBasicMaterial color={COLORS[id]} transparent opacity={0.65} blending={AdditiveBlending} depthWrite={false} />
@@ -97,6 +159,7 @@ function Link({ id, from, to, scale, phase, reduced }) {
 
 /** A simulated pairing: discover, connect, sync, done. */
 export default function ConnectScene({ device, phase, reduced }) {
+  const photos = useDeviceImages();
   const all = device === 'all';
   const width = useThree((s) => s.viewport.width);
   const invalidate = useThree((s) => s.invalidate);
@@ -119,7 +182,7 @@ export default function ConnectScene({ device, phase, reduced }) {
 
   useEffect(() => { invalidate(); }, [device, phase, invalidate]);
 
-  useFrame(({ clock, pointer }, delta) => {
+  useFrame(({ clock }, delta) => {
     const key = `${device}:${phase}`;
     if (synced.current.key !== key) synced.current = { key, time: 0 };
     synced.current.time += Math.min(delta, 0.05);
@@ -131,7 +194,7 @@ export default function ConnectScene({ device, phase, reduced }) {
     }
     const time = reduced ? 0 : clock.elapsedTime;
     phone.current.position.set(centre[0], centre[1] + Math.sin(time * 0.9) * 0.035, 0);
-    phone.current.rotation.set(reduced ? 0 : -pointer.y * 0.08, (all ? 0 : -0.22) + (reduced ? 0 : pointer.x * 0.2), 0.02);
+    phone.current.rotation.set(reduced ? 0 : Math.sin(time * 0.5) * 0.04, (all ? 0 : -0.22) + (reduced ? 0 : Math.sin(time * 0.35) * 0.1), 0.02);
     phone.current.scale.setScalar(all ? 0.8 : 0.9);
     wave.current.forEach((ring, i) => {
       if (!ring) return;
@@ -152,7 +215,7 @@ export default function ConnectScene({ device, phase, reduced }) {
         </mesh>
       ))}
       {list.map((d, i) => (
-        <Link key={`${device}-${d.id}`} id={d.id} from={anchors[i]} to={ports[i]} scale={all ? 0.8 : d.id === 'oura' ? 1.5 : 1.3} phase={phase} reduced={reduced} />
+        <Link key={`${device}-${d.id}`} id={d.id} from={anchors[i]} to={ports[i]} scale={all ? 0.8 : d.id === 'oura' ? 1.5 : 1.3} phase={phase} reduced={reduced} photo={photos?.[d.id]} />
       ))}
     </group>
   );

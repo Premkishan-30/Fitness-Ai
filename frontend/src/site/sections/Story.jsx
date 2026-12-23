@@ -1,16 +1,20 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import Stage from '../three/Stage.jsx';
-import { STEPS } from '../content.js';
+import { OVERVIEW, STEPS } from '../content.js';
 import Count from './Count.jsx';
 
 const StoryScene = lazy(() => import('../three/StoryScene.jsx'));
 const clamp = (v) => Math.min(1, Math.max(0, v));
+// Scene 0 is the whole body; scenes 1-4 visit one region each; the last returns to the whole body.
+const SCENES = [OVERVIEW, ...STEPS];
 
 /** Hero and the four signals share one canvas, so the phone carries through. */
 export default function Story({ reduced, onOpenApp }) {
   const root = useRef(null);
   const steps = useRef([]);
+  const content = useRef(null);
+  const sticky = useRef(null);
   const progress = useRef({ enter: 0, step: 0, exit: 0 });
   const [step, setStep] = useState(0);
   const [entered, setEntered] = useState(false);
@@ -22,7 +26,10 @@ export default function Story({ reduced, onOpenApp }) {
       const vh = window.innerHeight;
       const box = root.current.getBoundingClientRect();
       progress.current.enter = clamp(-box.top / (vh * 0.92));
-      progress.current.exit = clamp(1 - (box.bottom - vh) / (vh * 0.4));
+      // The next section rises over the pinned stage as the story's content ends; the body and phone fade with it.
+      const end = content.current.getBoundingClientRect().bottom;
+      progress.current.exit = clamp(1 - (end - vh * 0.2) / (vh * 0.8));
+      sticky.current.style.opacity = String(1 - clamp((progress.current.exit - 0.05) / 0.7));
       let current = 0;
       steps.current.forEach((element, i) => {
         if (element && element.getBoundingClientRect().top < vh * 0.55) current = i;
@@ -46,10 +53,10 @@ export default function Story({ reduced, onOpenApp }) {
 
   return (
     <div className="fx-story" ref={root}>
-      <div className="fx-story-sticky">
+      <div className="fx-story-sticky" ref={sticky}>
         <Stage
           className="fx-story-stage"
-          label="A phone showing the FitnessAI Today screen beside a watch and a ring, with sleep, recovery, nutrition and activity flowing into it. Further down, a translucent human figure sends each signal to the phone."
+          label="A phone showing the FitnessAI Today screen beside a watch and a ring. Further down, one translucent human figure is explored region by region: the brain for sleep, the heart for recovery, the abdomen for nutrition and the legs for activity, with one region lit at a time, before the whole body returns."
         >
           <Suspense fallback={null}>
             <StoryScene progress={progress} reduced={reduced} />
@@ -57,7 +64,7 @@ export default function Story({ reduced, onOpenApp }) {
         </Stage>
       </div>
 
-      <div className="fx-story-content">
+      <div className="fx-story-content" ref={content}>
         <section className="fx-hero" id="top" aria-labelledby="fx-hero-title">
           <div className="fx-wrap">
             <div className="fx-hero-copy">
@@ -73,28 +80,29 @@ export default function Story({ reduced, onOpenApp }) {
         </section>
 
         <section id="signals" aria-label="Four health signals, one connected understanding">
-          {STEPS.map((item, i) => (
+          {SCENES.map((item, i) => (
             <div className={`fx-step ${step === i ? 'is-active' : ''}`} key={item.key} ref={(node) => { steps.current[i] = node; }}>
               <div className="fx-wrap">
                 <div className="fx-step-card">
                   <p className="fx-step-name">{item.key}</p>
                   <h2>{item.title}</h2>
-                  <div className="fx-big"><Count value={item.value} run={step === i && entered} /><small>{item.unit}</small></div>
-                  <p className="fx-pill">{item.status}</p>
+                  {item.value && <div className="fx-big"><Count value={item.value} run={step === i && entered} /><small>{item.unit}</small></div>}
+                  {item.status && <p className="fx-pill">{item.status}</p>}
                   <p>{item.body}</p>
-                  <dl>{item.stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-                  <p className="fx-fine">Sample data</p>
+                  {item.stats && <dl>{item.stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+                  {item.stats && <p className="fx-fine">Sample data</p>}
                 </div>
               </div>
             </div>
           ))}
           <div className={`fx-rail ${entered ? 'is-on' : ''}`}>
-            {STEPS.map((item, i) => (
+            {SCENES.map((item, i) => (
               <button type="button" key={item.key} className={step === i ? 'is-active' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => goTo(i)}>{item.key}</button>
             ))}
           </div>
         </section>
       </div>
+      <div className="fx-story-tail" aria-hidden="true" />
     </div>
   );
 }

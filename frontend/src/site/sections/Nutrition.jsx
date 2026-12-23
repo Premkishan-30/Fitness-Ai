@@ -18,7 +18,7 @@ export default function Nutrition({ reduced }) {
   }, [phase, reduced]);
 
   return (
-    <section className="fx-section fx-light" id="nutrition" aria-labelledby="fx-food-title">
+    <section className="fx-section fx-light fx-wash-sky" id="nutrition" aria-labelledby="fx-food-title">
       <div className="fx-wrap">
         <header className="fx-head">
           <h2 id="fx-food-title">Know what’s in it.</h2>

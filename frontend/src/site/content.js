@@ -5,6 +5,12 @@ export const NAV = [
   ['devices', 'Devices'], ['nutrition', 'Nutrition'], ['privacy', 'Privacy'], ['faq', 'FAQ'],
 ];
 
+// The first scene of the body story: the whole body, before any one signal is read.
+export const OVERVIEW = {
+  key: 'Overview', title: 'One body. Four signals.',
+  body: 'FitnessAI is the intelligence that connects them. Scroll to move through the body and read sleep, recovery, nutrition and activity, each in the context of the others.',
+};
+
 export const STEPS = [
   {
     key: 'Sleep', title: 'Rest sets the baseline.', value: '82', unit: '/ 100', status: '24 minutes above your usual',
