@@ -36,7 +36,7 @@ export default function Nutrition({ reduced }) {
               </div>
               <div className="fx-beam" />
             </div>
-            <button type="button" className="fx-button fx-button-navy" onClick={() => setPhase('scanning')} disabled={phase === 'scanning'}>
+            <button type="button" className="fx-button" onClick={() => setPhase('scanning')} disabled={phase === 'scanning'}>
               <ScanLine size={18} aria-hidden="true" />
               {phase === 'idle' ? 'Run sample scan' : phase === 'scanning' ? 'Reading…' : 'Scan again'}
             </button>

@@ -19,7 +19,7 @@ export default function Plans({ onOpenApp }) {
               <h3>{plan.name}</h3>
               <p>{plan.line}</p>
               <ul>{plan.items.map((item) => <li key={item}><Check size={18} aria-hidden="true" />{item}</li>)}</ul>
-              <button type="button" className={`fx-button ${plan.name === 'Pro' ? '' : 'fx-button-navy'}`} onClick={onOpenApp}>Try the {plan.name} preview</button>
+              <button type="button" className="fx-button" onClick={onOpenApp}>Try the {plan.name} preview</button>
             </article>
           ))}
         </div>

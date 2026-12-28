@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
-import { setMotionReduced, useMotionReduced } from '../motion/motionSystem.js';
+import { useMotionReduced } from '../motion/motionSystem.js';
 import { NAV } from './content.js';
 import Story from './sections/Story.jsx';
 import Dashboard from './sections/Dashboard.jsx';
@@ -12,14 +11,14 @@ import Patterns from './sections/Patterns.jsx';
 import Plans from './sections/Plans.jsx';
 import Faq from './sections/Faq.jsx';
 import Finale from './sections/Finale.jsx';
-import Footer from './sections/Footer.jsx';
+import SiteHeader from './SiteHeader.jsx';
+import SiteFooter from './SiteFooter.jsx';
 import Loader from './Loader.jsx';
 import { intro } from './intro.js';
 import './site.css';
 
 export default function Site({ onNavigate }) {
   const reduced = useMotionReduced();
-  const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState('');
   const progress = useRef(null);
   // The loading screen shows once per visit, and not at all with reduced motion.
@@ -59,40 +58,27 @@ export default function Site({ onNavigate }) {
       });
       setCurrent(section);
     };
-    const onKey = (event) => { if (event.key === 'Escape') setOpen(false); };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('keydown', onKey);
     };
   }, []);
 
-  const links = NAV.map(([id, label]) => <a key={id} href={`#${id}`} aria-current={current === id ? 'true' : undefined} onClick={() => setOpen(false)}>{label}</a>);
-  const brand = (
-    <a className="fx-brand" href="#top" aria-label="FitnessAI home">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17h6l3-9 6 18 4-12 2 3h5" /></svg>
-      FitnessAI
-    </a>
-  );
+  // Arriving from another page with a section in the address: go to that section.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id || id === 'top') return undefined;
+    const timer = window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 350);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div className={`fx ${reduced ? 'fx-still' : ''} ${live ? 'is-live' : ''}`} ref={root}>
       {loading && !reduced && <Loader onDone={lift} />}
       <a className="fx-skip" href="#content">Skip to content</a>
       <div className="fx-progress" ref={progress} aria-hidden="true" />
-      <header className={`fx-nav ${open ? 'is-open' : ''}`}>
-        <div className="fx-pillbar">
-          {brand}
-          <nav aria-label="Main">{links}</nav>
-          <button type="button" className="fx-nav-cta" onClick={openApp}>Open app</button>
-          <button type="button" className="fx-menu" aria-expanded={open} aria-controls="fx-mobile" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen((o) => !o)}>
-            {open ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </div>
-        {open && <nav id="fx-mobile" className="fx-mobile" aria-label="Mobile">{links}<button type="button" className="fx-button" onClick={openApp}>Open app</button></nav>}
-      </header>
+      <SiteHeader page="home" current={current} onNavigate={onNavigate} />
 
       <main id="content">
         <Story reduced={reduced} onOpenApp={openApp} />
@@ -109,16 +95,7 @@ export default function Site({ onNavigate }) {
         </div>
       </main>
 
-      <Footer>
-          {brand}
-          <nav aria-label="Footer">
-            {links}
-            <a href="/blog" onClick={(event) => { event.preventDefault(); onNavigate('/blog'); }}>Journal</a>
-          </nav>
-          <p>FitnessAI offers general wellness information, not diagnosis or treatment. All figures on this page are sample data. AI can make mistakes.</p>
-          <button type="button" aria-pressed={reduced} onClick={() => setMotionReduced(!reduced)}>{reduced ? 'Motion reduced' : 'Reduce motion'}</button>
-          <small>© {new Date().getFullYear()} FitnessAI</small>
-      </Footer>
+      <SiteFooter page="home" onNavigate={onNavigate} />
     </div>
   );
 }

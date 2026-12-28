@@ -16,13 +16,20 @@ const tmp = { a: new Vector3(), start: new Vector3(), end: new Vector3(), bow: n
 /** Positions for both acts, derived from the visible width so nothing covers the copy. */
 function useLayout() {
   const { width, height } = useThree((s) => s.viewport);
+  const pixels = useThree((s) => s.size.height);
   return useMemo(() => {
     const narrow = width / height < 1;
     if (narrow) {
       const fit = Math.min(1, width / 2.5);
+      // The hero copy is about 540px tall with the header. On short phones, shrink the
+      // devices to the room left above it (the rig is about 3.35 units tall).
+      const unit = height / pixels;
+      const full = Math.min(width / 4.6, height / 9.2);
+      const scale = Math.min(full, (Math.max(150, pixels - 540) * unit) / 3.35);
+      const y = scale < full ? height / 2 - 74 * unit - 1.675 * scale : height * 0.24;
       return {
         portrait: true,
-        hero: { position: [0, height * 0.24, 0], scale: Math.min(width / 4.6, height / 9.2) },
+        hero: { position: [0, y, 0], scale },
         labels: true,
         small: true,
         side: { position: [width * 0.28, height * 0.265, 0], scale: 0.3 * fit },
@@ -39,7 +46,7 @@ function useLayout() {
       twin: [width * 0.13, 0, 0],
       twinScale: 1.68,
     };
-  }, [width, height]);
+  }, [width, height, pixels]);
 }
 
 /**

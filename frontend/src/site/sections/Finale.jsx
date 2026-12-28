@@ -28,6 +28,13 @@ function DayRings() {
       <svg className="fx-rings-beat" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true">
         <path pathLength="1" d={BEAT} />
       </svg>
+      <div className="fx-rings-keys" role="group" aria-label="Show one signal">
+        {RINGS.map((r) => (
+          <button type="button" key={r.id} aria-pressed={picked === r.id} className="fx-chip" style={{ '--c': r.color }} onClick={() => setPicked(picked === r.id ? null : r.id)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPicked(r.id); }}>
+            <i aria-hidden="true" /><span>{r.name}</span>
+          </button>
+        ))}
+      </div>
       <div className="fx-rings-dial">
         <svg viewBox="-210 -210 420 420" aria-hidden="true">
           {RINGS.map((r, i) => (
@@ -44,13 +51,6 @@ function DayRings() {
           <small>{ring ? ring.note : 'Room for easy movement'}</small>
         </p>
       </div>
-      <div className="fx-rings-keys" role="group" aria-label="Show one signal">
-        {RINGS.map((r) => (
-          <button type="button" key={r.id} aria-pressed={picked === r.id} style={{ color: r.color }} onClick={() => setPicked(picked === r.id ? null : r.id)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setPicked(r.id); }}>
-            <i aria-hidden="true" /><span>{r.name}</span>
-          </button>
-        ))}
-      </div>
     </div>
   );
 }
@@ -59,9 +59,9 @@ export default function Finale({ onOpenApp }) {
   return (
     <section className="fx-finale" id="start" aria-labelledby="fx-end-title">
       <div className="fx-wrap">
-        <DayRings />
         <h2 id="fx-end-title">A clearer day<br />starts with you.</h2>
         <p className="fx-lead">Explore the FitnessAI workspace with sample data: sleep, recovery, activity, biomarkers, coach and more.</p>
+        <DayRings />
         <button type="button" className="fx-button" onClick={onOpenApp}>Open the app preview <ArrowRight size={17} aria-hidden="true" /></button>
       </div>
     </section>

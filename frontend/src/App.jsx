@@ -18,6 +18,9 @@ const AppWorkspace = lazy(() => import('./app/AppWorkspace.jsx'));
 const Styleguide = lazy(() => import('./components/Styleguide.jsx'));
 const BlogPage = lazy(() => import('./blog/BlogPage.jsx'));
 const Site = lazy(() => import('./site/Site.jsx'));
+const Page = lazy(() => import('./site/Page.jsx'));
+const SITE_PAGES = { '/about': 'about', '/contact': 'contact' };
+const sitePage = (pathname) => SITE_PAGES[pathname.replace(/\/+$/, '')];
 
 function shouldPlayIntro(pathname) {
   if (
@@ -25,6 +28,7 @@ function shouldPlayIntro(pathname) {
     || pathname.startsWith('/blog')
     || pathname === '/styleguide'
     || pathname === '/'
+    || sitePage(pathname)
     || isMotionReduced()
   ) return false;
   const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1';
@@ -192,6 +196,10 @@ export default function App() {
             ) : isStyleguide ? (
               <Suspense fallback={<RouteSkeleton />}>
                 <Styleguide />
+              </Suspense>
+            ) : sitePage(pathname) ? (
+              <Suspense fallback={<RouteSkeleton />}>
+                <Page name={sitePage(pathname)} onNavigate={navigate} />
               </Suspense>
             ) : (
               <Suspense fallback={<RouteSkeleton />}>

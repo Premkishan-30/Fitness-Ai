@@ -151,9 +151,9 @@ export default function Coach({ reduced }) {
               <button type="button" key={question.q} aria-pressed={active === i} onClick={() => ask(i)}>{question.q}</button>
             ))}
             <div className="fx-coach-tools">
-              <button type="button" onClick={() => ask(active)}><RotateCcw size={15} aria-hidden="true" />Replay</button>
+              <button type="button" className="fx-chip" onClick={() => ask(active)}><RotateCcw size={15} aria-hidden="true" />Replay</button>
               {speaks && (
-                <button type="button" aria-pressed={voice} onClick={() => setVoice((v) => !v)}>
+                <button type="button" className="fx-chip" aria-pressed={voice} onClick={() => setVoice((v) => !v)}>
                   {voice ? <Volume2 size={15} aria-hidden="true" /> : <VolumeX size={15} aria-hidden="true" />}Read aloud
                 </button>
               )}

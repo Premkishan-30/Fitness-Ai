@@ -97,7 +97,7 @@ export default function Story({ reduced, onOpenApp }) {
           ))}
           <div className={`fx-rail ${entered ? 'is-on' : ''}`}>
             {SCENES.map((item, i) => (
-              <button type="button" key={item.key} className={step === i ? 'is-active' : ''} aria-current={step === i ? 'step' : undefined} onClick={() => goTo(i)}>{item.key}</button>
+              <button type="button" key={item.key} className={`fx-chip ${step === i ? 'is-active' : ''}`} aria-current={step === i ? 'step' : undefined} onClick={() => goTo(i)}>{item.key}</button>
             ))}
           </div>
         </section>

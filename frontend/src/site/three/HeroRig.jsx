@@ -31,7 +31,7 @@ const PORT_X = 0.87; // the phone's side edge, in the phone's own units
 const tmp = { end: new Vector3(), start: new Vector3(), bow: new Vector3(), inverse: new Matrix4() };
 
 export default function HeroRig({ layout, progress, reduced, link }) {
-  const { labels, small, hero, side } = layout;
+  const { labels, small, hero, side, portrait } = layout;
   const photos = useDeviceImages();
   const carrier = useRef(null);
   const face = useRef(null);
@@ -101,8 +101,9 @@ export default function HeroRig({ layout, progress, reduced, link }) {
     phone.current.rotation.set(0.04 - py * 0.1, -0.24 + px * 0.28 - (1 - rise) * 2.4 + (reduced ? 0 : move * Math.PI * 2), 0.03);
 
     const w = back(at(0.7, 0.9));
-    watch.current.scale.setScalar(Math.max(0.001, w) * 1.05);
-    watch.current.position.set(-1.12 - (1 - w) * 1.6, -1.12 + Math.sin(time * 1.1 + 1) * 0.06, 0.55);
+    // Smaller on wide screens so it fits between the copy and the phone without covering either.
+    watch.current.scale.setScalar(Math.max(0.001, w) * (portrait ? 1.05 : 0.8));
+    watch.current.position.set((portrait ? -1.58 : -1.34) - (1 - w) * 1.6, (portrait ? -1.3 : -1.2) + Math.sin(time * 1.1 + 1) * 0.06, 0.55);
     // A photograph stays facing the viewer (a gentle lean only); the drawn model can turn freely.
     if (photos) watch.current.rotation.set(-py * 0.05, px * 0.1 + Math.sin(time * 0.6) * 0.04, 0.07 + Math.sin(time * 0.8) * 0.02);
     else watch.current.rotation.set(-0.12 - py * 0.14, 0.42 + px * 0.3 + Math.sin(time * 0.6) * 0.12, 0.12);

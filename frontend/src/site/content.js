@@ -122,3 +122,10 @@ export const PRIVACY = [
   { id: 'activity', name: 'Activity', detail: 'Steps, strain and active time', used: 'Balancing effort and rest', on: true },
   { id: 'biomarkers', name: 'Biomarkers', detail: 'Lab results you add', used: 'Longer-term context', on: false },
 ];
+
+export const FAQS = [
+  ['Do I need a wearable?', 'No. You can start with habits, manual nutrition logs and goals. Device-based numbers stay unavailable until you connect one.'],
+  ['Is this medical advice?', 'No. FitnessAI offers general wellness information. Take medical concerns to a qualified professional.'],
+  ['Can I change what I share?', 'Yes. You choose which categories you connect, and you can change that choice whenever you need to.'],
+  ['Is this connected to my data today?', 'No. This is a preview that runs on sample data. No health provider or device is connected.'],
+];
